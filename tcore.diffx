@@ -42,6 +42,269 @@ index 242b2500cd..abd292bc6a 100644
  if(NOT WITH_SOURCE_TREE STREQUAL "no")
    message("* Show source tree       : Yes (${WITH_SOURCE_TREE})")
  else()
+diff --git a/sql/custom/characters/2024_07_25_00_characters_playermap.sql b/sql/custom/characters/2024_07_25_00_characters_playermap.sql
+new file mode 100644
+index 0000000000..cc5a55fef9
+--- /dev/null
++++ b/sql/custom/characters/2024_07_25_00_characters_playermap.sql
+@@ -0,0 +1,90 @@
++-- characters_playermap: used by the USE_CUSTOM_CHANGES wandering bot code in botdatamgr.cpp / bot_ai.cpp.
++-- CREATE IF NOT EXISTS so a re-run keeps the existing rows.
++/*!40101 SET @saved_cs_client     = @@character_set_client */;
++/*!40101 SET character_set_client = utf8 */;
++CREATE TABLE IF NOT EXISTS `characters_playermap` (
++  `guid` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'Global Unique Identifier',
++  `account` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'Account Identifier',
++  `name` varchar(12) NOT NULL,
++  `race` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `class` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `gender` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `level` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `xp` int(10) unsigned NOT NULL DEFAULT 0,
++  `money` int(10) unsigned NOT NULL DEFAULT 0,
++  `skin` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `face` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `hairStyle` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `hairColor` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `facialStyle` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `bankSlots` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `restState` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `playerFlags` int(10) unsigned NOT NULL DEFAULT 0,
++  `position_x` float NOT NULL DEFAULT 0,
++  `position_y` float NOT NULL DEFAULT 0,
++  `position_z` float NOT NULL DEFAULT 0,
++  `map` smallint(5) unsigned NOT NULL DEFAULT 0 COMMENT 'Map Identifier',
++  `instance_id` int(10) unsigned NOT NULL DEFAULT 0,
++  `instance_mode_mask` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `orientation` float NOT NULL DEFAULT 0,
++  `taximask` text NOT NULL,
++  `online` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `cinematic` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `totaltime` int(10) unsigned NOT NULL DEFAULT 0,
++  `leveltime` int(10) unsigned NOT NULL DEFAULT 0,
++  `logout_time` int(10) unsigned NOT NULL DEFAULT 0,
++  `is_logout_resting` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `rest_bonus` float NOT NULL DEFAULT 0,
++  `resettalents_cost` int(10) unsigned NOT NULL DEFAULT 0,
++  `resettalents_time` int(10) unsigned NOT NULL DEFAULT 0,
++  `trans_x` float NOT NULL DEFAULT 0,
++  `trans_y` float NOT NULL DEFAULT 0,
++  `trans_z` float NOT NULL DEFAULT 0,
++  `trans_o` float NOT NULL DEFAULT 0,
++  `transguid` int(11) DEFAULT 0,
++  `extra_flags` smallint(5) unsigned NOT NULL DEFAULT 0,
++  `stable_slots` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `at_login` smallint(5) unsigned NOT NULL DEFAULT 0,
++  `zone` smallint(5) unsigned NOT NULL DEFAULT 0,
++  `death_expire_time` int(10) unsigned NOT NULL DEFAULT 0,
++  `taxi_path` text DEFAULT NULL,
++  `arenaPoints` int(10) unsigned NOT NULL DEFAULT 0,
++  `totalHonorPoints` int(10) unsigned NOT NULL DEFAULT 0,
++  `todayHonorPoints` int(10) unsigned NOT NULL DEFAULT 0,
++  `yesterdayHonorPoints` int(10) unsigned NOT NULL DEFAULT 0,
++  `totalKills` int(10) unsigned NOT NULL DEFAULT 0,
++  `todayKills` smallint(5) unsigned NOT NULL DEFAULT 0,
++  `yesterdayKills` smallint(5) unsigned NOT NULL DEFAULT 0,
++  `chosenTitle` int(10) unsigned NOT NULL DEFAULT 0,
++  `knownCurrencies` bigint(20) unsigned NOT NULL DEFAULT 0,
++  `watchedFaction` int(10) unsigned NOT NULL DEFAULT 0,
++  `drunk` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `health` int(10) unsigned NOT NULL DEFAULT 0,
++  `power1` int(10) unsigned NOT NULL DEFAULT 0,
++  `power2` int(10) unsigned NOT NULL DEFAULT 0,
++  `power3` int(10) unsigned NOT NULL DEFAULT 0,
++  `power4` int(10) unsigned NOT NULL DEFAULT 0,
++  `power5` int(10) unsigned NOT NULL DEFAULT 0,
++  `power6` int(10) unsigned NOT NULL DEFAULT 0,
++  `power7` int(10) unsigned NOT NULL DEFAULT 0,
++  `latency` int(10) unsigned DEFAULT 0,
++  `talentGroupsCount` tinyint(3) unsigned NOT NULL DEFAULT 1,
++  `activeTalentGroup` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `exploredZones` longtext DEFAULT NULL,
++  `equipmentCache` longtext DEFAULT NULL,
++  `ammoId` int(10) unsigned NOT NULL DEFAULT 0,
++  `knownTitles` longtext DEFAULT NULL,
++  `actionBars` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `grantableLevels` tinyint(3) unsigned NOT NULL DEFAULT 0,
++  `order` tinyint(4) DEFAULT NULL,
++  `creation_date` timestamp NOT NULL DEFAULT current_timestamp(),
++  `deleteInfos_Account` int(10) unsigned DEFAULT NULL,
++  `deleteInfos_Name` varchar(12) DEFAULT NULL,
++  `deleteDate` int(10) unsigned DEFAULT NULL,
++  `innTriggerId` int(10) unsigned NOT NULL,
++  `extraBonusTalentCount` int(11) NOT NULL DEFAULT 0,
++  PRIMARY KEY (`guid`),
++  KEY `idx_account` (`account`),
++  KEY `idx_online` (`online`),
++  KEY `idx_name` (`name`)
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Player System';
+diff --git a/sql/custom/world/2024_11_14_00_creature_template_wander_nodes_nagrand_arena.sql b/sql/custom/world/2024_11_14_00_creature_template_wander_nodes_nagrand_arena.sql
+new file mode 100644
+index 0000000000..7444e4d021
+--- /dev/null
++++ b/sql/custom/world/2024_11_14_00_creature_template_wander_nodes_nagrand_arena.sql
+@@ -0,0 +1,19 @@
++-- Nagrand arena wander nodes (NagrandArena1-9), linked only to each other.
++-- No hard-coded ids: the nodes are found by name, removed and re-added from the next free id,
++-- so a re-run replaces them instead of duplicating them. On a fresh db they get 5147-5155.
++DELETE FROM `creature_template_npcbot_wander_nodes` WHERE `mapid` = 559 AND `name` IN ('NagrandArena1', 'NagrandArena2', 'NagrandArena3', 'NagrandArena4', 'NagrandArena5', 'NagrandArena6', 'NagrandArena7', 'NagrandArena8', 'NagrandArena9');
++
++SET @BASE := (SELECT COALESCE(MAX(`id`), 0) + 1 FROM `creature_template_npcbot_wander_nodes`);
++
++INSERT INTO `creature_template_npcbot_wander_nodes`(`id`, `name`, `mapid`, `zoneid`, `areaid`, `minlevel`, `maxlevel`, `flags`, `x`, `y`, `z`, `o`, `links`) VALUES
++(@BASE+0, 'NagrandArena1', 559, 3698, 3698, 10, 80, 5, 4084.11, 2869.94, 12.10, 2.3, CONCAT(@BASE+1, ':0 ')),
++(@BASE+1, 'NagrandArena2', 559, 3698, 3698, 10, 80, 0, 4057.55, 2920.75, 13.53, 2.68, CONCAT(@BASE+0, ':0 ', @BASE+2, ':0 ', @BASE+5, ':0 ', @BASE+6, ':0 ')),
++(@BASE+2, 'NagrandArena3', 559, 3698, 3698, 10, 80, 3, 4029.73, 2970.48, 12.16, 5.1, CONCAT(@BASE+1, ':0 ')),
++
++-- New Nagrand arena nodes
++(@BASE+3, 'NagrandArena4', 559, 3698, 3698, 10, 80, 0, 4053.06, 2876.17, 12.57, 3.50, CONCAT(@BASE+5, ':0 ', @BASE+4, ':0 ')), -- SW
++(@BASE+4, 'NagrandArena5', 559, 3698, 3698, 10, 80, 0, 4094.84, 2900.31, 12.66, 2.23, CONCAT(@BASE+6, ':0 ', @BASE+3, ':0 ')), -- SE
++(@BASE+5, 'NagrandArena6', 559, 3698, 3698, 10, 80, 0, 4022.66, 2905.60, 12.58, 3.80, CONCAT(@BASE+1, ':0 ', @BASE+3, ':0 ', @BASE+7, ':0 ')), -- CW
++(@BASE+6, 'NagrandArena7', 559, 3698, 3698, 10, 80, 0, 4090.20, 2935.846, 13.02, 3.33, CONCAT(@BASE+1, ':0 ', @BASE+8, ':0 ', @BASE+4, ':0 ')), -- CE
++(@BASE+7, 'NagrandArena8', 559, 3698, 3698, 10, 80, 0, 4016.42, 2939.98, 12.66, 3.48, CONCAT(@BASE+5, ':0 ', @BASE+8, ':0 ')), -- NW
++(@BASE+8, 'NagrandArena9', 559, 3698, 3698, 10, 80, 0, 4061.11, 2963.52, 12.66, 2.50, CONCAT(@BASE+6, ':0 ', @BASE+7, ':0 ')); -- NE
+diff --git a/sql/custom/world/2025_10_18_00_creature_template_wander_nodes_blades_edge.sql b/sql/custom/world/2025_10_18_00_creature_template_wander_nodes_blades_edge.sql
+new file mode 100644
+index 0000000000..dbb70b8c9d
+--- /dev/null
++++ b/sql/custom/world/2025_10_18_00_creature_template_wander_nodes_blades_edge.sql
+@@ -0,0 +1,17 @@
++-- Blade's Edge arena wander nodes, linked only to each other.
++-- No hard-coded ids: the nodes are found by name, removed and re-added from the next free id,
++-- so a re-run replaces them instead of duplicating them. On a fresh db they get 5156-5163.
++DELETE FROM `creature_template_npcbot_wander_nodes` WHERE `mapid` = 562 AND `name` IN ('BladesEdgeSpawn1', 'BladesEdgeOutside1', 'BladesEdgeTop1', 'BladesEdgeTop2', 'BladesEdgeSpawn2', 'BladesEdgeOutside2', 'BladesEdgeOther1', 'BladesEdgeOther2');
++
++SET @BASE := (SELECT COALESCE(MAX(`id`), 0) + 1 FROM `creature_template_npcbot_wander_nodes`);
++
++INSERT INTO `creature_template_npcbot_wander_nodes`
++(`id`,`name`,`mapid`,`zoneid`,`areaid`,`minlevel`,`maxlevel`,`flags`,`x`,`y`,`z`,`o`,`links`) VALUES
++(@BASE+0, 'BladesEdgeSpawn1',     '562', '3702', '3702', '10', '80', '3', '6295', '289', '6',  '3.0', CONCAT(@BASE+1, ':0')),
++(@BASE+1, 'BladesEdgeOutside1',   '562', '3702', '3702', '10', '80', '0', '6275', '266', '6',  '3.0', CONCAT(@BASE+0, ':0 ', @BASE+2, ':0 ', @BASE+3, ':0 ', @BASE+4, ':0 ', @BASE+5, ':0 ', @BASE+6, ':0 ', @BASE+7, ':0')),
++(@BASE+2, 'BladesEdgeTop1',       '562', '3702', '3702', '10', '80', '0', '6274', '236', '12', '3.0', CONCAT(@BASE+1, ':0 ', @BASE+3, ':0 ', @BASE+4, ':0 ', @BASE+6, ':0 ', @BASE+7, ':0')),
++(@BASE+3, 'BladesEdgeTop2',       '562', '3702', '3702', '10', '80', '0', '6211', '283', '12', '3.0', CONCAT(@BASE+1, ':0 ', @BASE+2, ':0 ', @BASE+4, ':0 ', @BASE+6, ':0 ', @BASE+7, ':0')),
++(@BASE+4, 'BladesEdgeSpawn2',     '562', '3702', '3702', '10', '80', '5', '6181', '232', '6',  '3.0', CONCAT(@BASE+5, ':0')),
++(@BASE+5, 'BladesEdgeOutside2',   '562', '3702', '3702', '10', '80', '0', '6189', '255', '5',  '3.0', CONCAT(@BASE+4, ':0 ', @BASE+1, ':0 ', @BASE+2, ':0 ', @BASE+3, ':0 ', @BASE+6, ':0 ', @BASE+7, ':0')),
++(@BASE+6, 'BladesEdgeOther1',     '562', '3702', '3702', '10', '80', '0', '6234', '213', '7',  '3.0', CONCAT(@BASE+1, ':0 ', @BASE+2, ':0 ', @BASE+3, ':0 ', @BASE+5, ':0 ', @BASE+7, ':0')),
++(@BASE+7, 'BladesEdgeOther2',     '562', '3702', '3702', '10', '80', '0', '6246', '312', '10', '3.0', CONCAT(@BASE+1, ':0 ', @BASE+2, ':0 ', @BASE+3, ':0 ', @BASE+5, ':0 ', @BASE+6, ':0'));
+diff --git a/sql/custom/world/2025_11_20_00_creature_template_wander_nodes_belf.sql b/sql/custom/world/2025_11_20_00_creature_template_wander_nodes_belf.sql
+new file mode 100644
+index 0000000000..3b44e536d7
+--- /dev/null
++++ b/sql/custom/world/2025_11_20_00_creature_template_wander_nodes_belf.sql
+@@ -0,0 +1,13 @@
++-- Eversong Woods wander nodes (BelfNode1-4), a chain linked only to each other.
++-- No hard-coded ids: the nodes are found by name, removed and re-added from the next free id,
++-- so a re-run replaces them instead of duplicating them. On a fresh db they get 5164-5167.
++DELETE FROM `creature_template_npcbot_wander_nodes` WHERE `mapid` = 530 AND `name` IN ('BelfNode1', 'BelfNode2', 'BelfNode3', 'BelfNode4');
++
++SET @BASE := (SELECT COALESCE(MAX(`id`), 0) + 1 FROM `creature_template_npcbot_wander_nodes`);
++
++INSERT INTO `creature_template_npcbot_wander_nodes`
++(`id`, `name`, `mapid`, `zoneid`, `areaid`, `minlevel`, `maxlevel`, `flags`, `x`, `y`, `z`, `o`, `links`) VALUES
++(@BASE+0, 'BelfNode1', 530, 3430, 3467, 10, 80, 0, 8715.880, -7030.885, 47.941, 3.0, CONCAT(@BASE+1, ':0')),
++(@BASE+1, 'BelfNode2', 530, 3430, 3430, 10, 80, 0, 8974.549, -6880.090, 28.854, 3.0, CONCAT(@BASE+0, ':0 ', @BASE+2, ':0')),
++(@BASE+2, 'BelfNode3', 530, 3430, 3430, 10, 80, 0, 9093.646, -6781.424, 15.973, 3.0, CONCAT(@BASE+1, ':0 ', @BASE+3, ':0')),
++(@BASE+3, 'BelfNode4', 530, 3430, 3430, 10, 80, 0, 9223.143, -6552.539, 31.774, 3.0, CONCAT(@BASE+2, ':0'));
+diff --git a/sql/custom/world/2025_11_20_01_creature_template_wander_nodes_draenei.sql b/sql/custom/world/2025_11_20_01_creature_template_wander_nodes_draenei.sql
+new file mode 100644
+index 0000000000..78fc2c7cdb
+--- /dev/null
++++ b/sql/custom/world/2025_11_20_01_creature_template_wander_nodes_draenei.sql
+@@ -0,0 +1,13 @@
++-- Azuremyst Isle wander nodes (DraeneiNode1-4), a chain linked only to each other.
++-- No hard-coded ids: the nodes are found by name, removed and re-added from the next free id,
++-- so a re-run replaces them instead of duplicating them. On a fresh db they get 5168-5171.
++DELETE FROM `creature_template_npcbot_wander_nodes` WHERE `mapid` = 530 AND `name` IN ('DraeneiNode1', 'DraeneiNode2', 'DraeneiNode3', 'DraeneiNode4');
++
++SET @BASE := (SELECT COALESCE(MAX(`id`), 0) + 1 FROM `creature_template_npcbot_wander_nodes`);
++
++INSERT INTO `creature_template_npcbot_wander_nodes`
++(`id`, `name`, `mapid`, `zoneid`, `areaid`, `minlevel`, `maxlevel`, `flags`, `x`, `y`, `z`, `o`, `links`) VALUES
++(@BASE+0, 'DraeneiNode1', 530, 3524, 3524, 10, 80, 0, -3891.064, -12421.686, 3.071, 3.0, CONCAT(@BASE+1, ':0')),
++(@BASE+1, 'DraeneiNode2', 530, 3524, 3524, 10, 80, 0, -3628.414, -12358.312, -1.137, 3.0, CONCAT(@BASE+0, ':0 ', @BASE+2, ':0')),
++(@BASE+2, 'DraeneiNode3', 530, 3524, 3572, 10, 80, 0, -3410.904, -12370.770, 17.233, 3.0, CONCAT(@BASE+1, ':0 ', @BASE+3, ':0')),
++(@BASE+3, 'DraeneiNode4', 530, 3524, 3524, 10, 80, 0, -3456.111, -12098.021, 27.502, 3.0, CONCAT(@BASE+2, ':0'));
+diff --git a/sql/custom/world/2025_12_10_00_creature_template_wander_nodes_broken_northrend_link.sql b/sql/custom/world/2025_12_10_00_creature_template_wander_nodes_broken_northrend_link.sql
+new file mode 100644
+index 0000000000..7788eb7442
+--- /dev/null
++++ b/sql/custom/world/2025_12_10_00_creature_template_wander_nodes_broken_northrend_link.sql
+@@ -0,0 +1,11 @@
++--
++-- Update links for node 4221
++UPDATE `creature_template_npcbot_wander_nodes`
++SET `links` = '4222:0 4063:0 '
++WHERE `id` = 4221;
++
++-- Update links for node 4063
++UPDATE `creature_template_npcbot_wander_nodes`
++SET `links` = '3831:0 4221:0 '
++WHERE `id` = 4063;
++
+diff --git a/sql/custom/world/2026_11_27_00_creature_template_wander_nodes_arenas.sql b/sql/custom/world/2026_11_27_00_creature_template_wander_nodes_arenas.sql
+new file mode 100644
+index 0000000000..e3ce7cc582
+--- /dev/null
++++ b/sql/custom/world/2026_11_27_00_creature_template_wander_nodes_arenas.sql
+@@ -0,0 +1,58 @@
++-- Ruins of Lordaeron, Dalaran Sewers and Ring of Valor arena wander nodes, linked only within their arena,
++-- so the arena skirmish bots can play every arena (Nagrand and Blade's Edge have theirs already).
++-- A spawn node (flags 3 = alliance, 5 = horde) at each team start, the rest a basic loop round the arena;
++-- every link is a complete AcoreNav path (wow_autoplay --nav-path, 2026-11-27).
++-- Ring of Valor: the spawn nodes are in the elevator pits, the bots are lifted to the floor (z 28.3) when
++-- the fences open (BattlegroundRV, USE_CUSTOM_CHANGES).
++-- No hard-coded ids: the nodes are found by name, removed and re-added from the next free id,
++-- so a re-run replaces them instead of duplicating them. On a fresh db they get 5172-5199.
++DELETE FROM `creature_template_npcbot_wander_nodes` WHERE `mapid` IN (572, 617, 618) AND `name` IN (
++    'RuinsOfLordaeronSpawn1', 'RuinsOfLordaeronGate1', 'RuinsOfLordaeronSpawn2', 'RuinsOfLordaeronGate2',
++    'RuinsOfLordaeronTombW', 'RuinsOfLordaeronTombE', 'RuinsOfLordaeronBuffW', 'RuinsOfLordaeronBuffE',
++    'DalaranSewersSpawn1', 'DalaranSewersPipe1', 'DalaranSewersSpawn2', 'DalaranSewersPipe2',
++    'DalaranSewersW', 'DalaranSewersS', 'DalaranSewersE', 'DalaranSewersN', 'DalaranSewersBuffN', 'DalaranSewersBuffS',
++    'RingOfValorSpawn1', 'RingOfValorSpawn2', 'RingOfValorCenter1', 'RingOfValorCenter2',
++    'RingOfValorNW', 'RingOfValorNE', 'RingOfValorSW', 'RingOfValorSE', 'RingOfValorBuffW', 'RingOfValorBuffE');
++
++-- Ruins of Lordaeron (map 572): the tomb in the middle, a buff on each side
++SET @BASE := (SELECT COALESCE(MAX(`id`), 0) + 1 FROM `creature_template_npcbot_wander_nodes`);
++
++INSERT INTO `creature_template_npcbot_wander_nodes`(`id`, `name`, `mapid`, `zoneid`, `areaid`, `minlevel`, `maxlevel`, `flags`, `x`, `y`, `z`, `o`, `links`) VALUES
++(@BASE+0, 'RuinsOfLordaeronSpawn1', 572, 3968, 3968, 10, 80, 3, 1277.87, 1744.90, 32.50, 4.71, CONCAT(@BASE+1, ':0')),
++(@BASE+1, 'RuinsOfLordaeronGate1',  572, 3968, 3968, 10, 80, 0, 1278.60, 1722.00, 34.80, 4.71, CONCAT(@BASE+4, ':0 ', @BASE+5, ':0 ', @BASE+6, ':0')),
++(@BASE+2, 'RuinsOfLordaeronSpawn2', 572, 3968, 3968, 10, 80, 5, 1295.13, 1586.44, 32.50, 1.57, CONCAT(@BASE+3, ':0')),
++(@BASE+3, 'RuinsOfLordaeronGate2',  572, 3968, 3968, 10, 80, 0, 1293.50, 1610.00, 35.00, 1.57, CONCAT(@BASE+4, ':0 ', @BASE+5, ':0 ', @BASE+7, ':0')),
++(@BASE+4, 'RuinsOfLordaeronTombW',  572, 3968, 3968, 10, 80, 0, 1258.00, 1666.00, 35.10, 0.00, CONCAT(@BASE+1, ':0 ', @BASE+3, ':0 ', @BASE+5, ':0 ', @BASE+6, ':0')),
++(@BASE+5, 'RuinsOfLordaeronTombE',  572, 3968, 3968, 10, 80, 0, 1314.00, 1666.00, 38.10, 3.14, CONCAT(@BASE+1, ':0 ', @BASE+3, ':0 ', @BASE+4, ':0 ', @BASE+7, ':0')),
++(@BASE+6, 'RuinsOfLordaeronBuffW',  572, 3968, 3968, 10, 80, 0, 1243.30, 1699.17, 35.40, 0.00, CONCAT(@BASE+1, ':0 ', @BASE+4, ':0')),
++(@BASE+7, 'RuinsOfLordaeronBuffE',  572, 3968, 3968, 10, 80, 0, 1328.72, 1632.72, 35.40, 3.14, CONCAT(@BASE+3, ':0 ', @BASE+5, ':0'));
++
++-- Dalaran Sewers (map 617): the pipes drop onto the floor round the raised middle (the waterfall, the buffs)
++SET @BASE := (SELECT COALESCE(MAX(`id`), 0) + 1 FROM `creature_template_npcbot_wander_nodes`);
++
++INSERT INTO `creature_template_npcbot_wander_nodes`(`id`, `name`, `mapid`, `zoneid`, `areaid`, `minlevel`, `maxlevel`, `flags`, `x`, `y`, `z`, `o`, `links`) VALUES
++(@BASE+0, 'DalaranSewersSpawn1', 617, 4378, 4378, 10, 80, 3, 1218.01, 764.80, 14.73, 0.00, CONCAT(@BASE+1, ':0')),
++(@BASE+1, 'DalaranSewersPipe1',  617, 4378, 4378, 10, 80, 0, 1249.40, 758.70, 17.00, 0.00, CONCAT(@BASE+4, ':0')),
++(@BASE+2, 'DalaranSewersSpawn2', 617, 4378, 4378, 10, 80, 5, 1361.76, 817.34, 14.84, 3.14, CONCAT(@BASE+3, ':0')),
++(@BASE+3, 'DalaranSewersPipe2',  617, 4378, 4378, 10, 80, 0, 1334.40, 823.20, 17.10, 3.14, CONCAT(@BASE+6, ':0')),
++(@BASE+4, 'DalaranSewersW',      617, 4378, 4378, 10, 80, 0, 1250.68, 790.86, 3.70, 0.00, CONCAT(@BASE+5, ':0 ', @BASE+7, ':0 ', @BASE+8, ':0 ', @BASE+9, ':0')),
++(@BASE+5, 'DalaranSewersS',      617, 4378, 4378, 10, 80, 0, 1290.44, 744.96, 3.70, 1.57, CONCAT(@BASE+4, ':0 ', @BASE+6, ':0 ', @BASE+9, ':0')),
++(@BASE+6, 'DalaranSewersE',      617, 4378, 4378, 10, 80, 0, 1332.50, 790.90, 3.70, 3.14, CONCAT(@BASE+5, ':0 ', @BASE+7, ':0 ', @BASE+8, ':0 ', @BASE+9, ':0')),
++(@BASE+7, 'DalaranSewersN',      617, 4378, 4378, 10, 80, 0, 1292.60, 837.07, 3.70, 4.71, CONCAT(@BASE+4, ':0 ', @BASE+6, ':0 ', @BASE+8, ':0')),
++(@BASE+8, 'DalaranSewersBuffN',  617, 4378, 4378, 10, 80, 0, 1291.70, 813.42, 7.60, 4.71, CONCAT(@BASE+4, ':0 ', @BASE+6, ':0 ', @BASE+7, ':0')),
++(@BASE+9, 'DalaranSewersBuffS',  617, 4378, 4378, 10, 80, 0, 1291.70, 768.91, 7.60, 1.57, CONCAT(@BASE+4, ':0 ', @BASE+5, ':0 ', @BASE+6, ':0'));
++
++-- Ring of Valor (map 618): the elevators in the middle, the pillars round them, a buff on each side
++SET @BASE := (SELECT COALESCE(MAX(`id`), 0) + 1 FROM `creature_template_npcbot_wander_nodes`);
++
++INSERT INTO `creature_template_npcbot_wander_nodes`(`id`, `name`, `mapid`, `zoneid`, `areaid`, `minlevel`, `maxlevel`, `flags`, `x`, `y`, `z`, `o`, `links`) VALUES
++(@BASE+0, 'RingOfValorSpawn1',  618, 4406, 4406, 10, 80, 3, 763.56, -274.00, 3.55, 4.71, CONCAT(@BASE+2, ':0')),
++(@BASE+1, 'RingOfValorSpawn2',  618, 4406, 4406, 10, 80, 5, 763.93, -295.01, 3.56, 1.57, CONCAT(@BASE+3, ':0')),
++(@BASE+2, 'RingOfValorCenter1', 618, 4406, 4406, 10, 80, 0, 763.50, -274.00, 28.80, 4.71, CONCAT(@BASE+3, ':0 ', @BASE+4, ':0 ', @BASE+5, ':0')),
++(@BASE+3, 'RingOfValorCenter2', 618, 4406, 4406, 10, 80, 0, 763.50, -294.50, 28.80, 1.57, CONCAT(@BASE+2, ':0 ', @BASE+6, ':0 ', @BASE+7, ':0')),
++(@BASE+4, 'RingOfValorNW',      618, 4406, 4406, 10, 80, 0, 745.00, -262.00, 28.50, 0.00, CONCAT(@BASE+2, ':0 ', @BASE+8, ':0')),
++(@BASE+5, 'RingOfValorNE',      618, 4406, 4406, 10, 80, 0, 782.00, -262.00, 29.10, 3.14, CONCAT(@BASE+2, ':0 ', @BASE+9, ':0')),
++(@BASE+6, 'RingOfValorSW',      618, 4406, 4406, 10, 80, 0, 745.00, -307.00, 28.50, 0.00, CONCAT(@BASE+3, ':0 ', @BASE+8, ':0')),
++(@BASE+7, 'RingOfValorSE',      618, 4406, 4406, 10, 80, 0, 782.00, -307.00, 28.50, 3.14, CONCAT(@BASE+3, ':0 ', @BASE+9, ':0')),
++(@BASE+8, 'RingOfValorBuffW',   618, 4406, 4406, 10, 80, 0, 735.60, -284.80, 28.80, 0.00, CONCAT(@BASE+4, ':0 ', @BASE+6, ':0')),
++(@BASE+9, 'RingOfValorBuffE',   618, 4406, 4406, 10, 80, 0, 791.20, -284.80, 28.80, 3.14, CONCAT(@BASE+5, ':0 ', @BASE+7, ':0'));
 diff --git a/src/server/database/Database/DatabaseWorkerPool.h b/src/server/database/Database/DatabaseWorkerPool.h
 index a0841d0752..7a23778eea 100644
 --- a/src/server/database/Database/DatabaseWorkerPool.h
@@ -56,7 +319,7 @@ index a0841d0752..7a23778eea 100644
  #endif
          }
 diff --git a/src/server/game/AI/NpcBots/bot_ai.cpp b/src/server/game/AI/NpcBots/bot_ai.cpp
-index 3c859c1808..93375417ab 100644
+index bae9c25c00..3560539d05 100644
 --- a/src/server/game/AI/NpcBots/bot_ai.cpp
 +++ b/src/server/game/AI/NpcBots/bot_ai.cpp
 @@ -455,6 +455,11 @@ void bot_ai::ResetBotAI(uint8 resetType)
@@ -165,7 +428,7 @@ index 3c859c1808..93375417ab 100644
          {
              TeamId my_team = BotDataMgr::GetTeamIdForFaction(me->GetFaction());
              if (WorldSafeLocsEntry const* gy = bg->GetClosestGraveyardForBot(*me, my_team == TEAM_HORDE ? HORDE : ALLIANCE))
-@@ -15861,11 +15915,21 @@ void bot_ai::JustDied(Unit* u)
+@@ -15861,15 +15915,28 @@ void bot_ai::JustDied(Unit* u)
                  Position pos(gy->Loc.X, gy->Loc.Y, gy->Loc.Z, me->GetOrientation());
                  Events.AddEventAtOffset([me = me, pos = pos]() { BotMgr::TeleportBot(me, me->GetMap(), &pos, true); }, 5s);
              }
@@ -178,42 +441,57 @@ index 3c859c1808..93375417ab 100644
      }
      else if (u && (u->IsPvP() || u->IsControlledByPlayer() || u->IsNPCBotOrPet()))
      {
+-        BOT_LOG_DEBUG("npcbots", "{} {} id {} class {} level {} WAS KILLED BY {} {} id {} class {} level {} on their way to {}!",
 +#ifdef USE_CUSTOM_CHANGES
-+        //BOT_LOG_DEBUG("npcbots", "{} {} id {} class {} level {} WAS KILLED BY {} {} id {} class {} level {} on their way to {}!",
-+        BOT_LOG_INFO("npcbots", "{} {} id {} class {} level {} WAS KILLED BY {} {} id {} class {} level {} on their way to {}!",
++        // preprocessor directives inside macro arguments are not portable (MSVC C2816), select the macro instead
++        //#define BOT_KILLED_LOG BOT_LOG_DEBUG
++#define BOT_KILLED_LOG BOT_LOG_INFO
 +#else
-         BOT_LOG_DEBUG("npcbots", "{} {} id {} class {} level {} WAS KILLED BY {} {} id {} class {} level {} on their way to {}!",
++#define BOT_KILLED_LOG BOT_LOG_DEBUG
 +#endif
++        BOT_KILLED_LOG("npcbots", "{} {} id {} class {} level {} WAS KILLED BY {} {} id {} class {} level {} on their way to {}!",
              IsWanderer() ? "Wandering bot" : "Bot", me->GetName(), me->GetEntry(), uint32(_botclass), uint32(me->GetLevel()),
              (u->IsPlayer() ? "player" : u->IsNPCBot() ? u->ToCreature()->GetBotAI()->IsWanderer() ? "wandering bot" : "bot" : u->IsNPCBotPet() ? "botpet" : "creature"),
              u->GetName(), u->GetEntry(), uint32(u->GetClass()), uint32(u->GetLevel()),
-@@ -15918,7 +15982,12 @@ void bot_ai::KilledUnit(Unit* u)
+             IsWanderer() ? _travel_node_cur->GetName() : "''");
++#undef BOT_KILLED_LOG
+     }
+ 
+     _reviveTimer = (IsWanderer() && !(u && u->IsControlledByPlayer())) ? REVIVE_TIMER_MEDIUM :
+@@ -15918,24 +15985,44 @@ void bot_ai::KilledUnit(Unit* u)
          {
              if (IsWanderer())
              {
+-                BOT_LOG_DEBUG("npcbots", "Wandering bot {} id {} class {} level {} KILLED {} {} id {} class {} level {} on their way to {}!",
 +#ifdef USE_CUSTOM_CHANGES
-+                //BOT_LOG_DEBUG("npcbots", "Wandering bot {} id {} class {} level {} KILLED {} {} id {} class {} level {} on their way to {}!",
-+                BOT_LOG_INFO("npcbots", "Wandering bot {} id {} class {} level {} KILLED {} {} id {} class {} level {} on their way to {}!",
++                //#define BOT_KILLED_LOG BOT_LOG_DEBUG
++#define BOT_KILLED_LOG BOT_LOG_INFO
 +#else
-                 BOT_LOG_DEBUG("npcbots", "Wandering bot {} id {} class {} level {} KILLED {} {} id {} class {} level {} on their way to {}!",
++#define BOT_KILLED_LOG BOT_LOG_DEBUG
 +#endif
++                BOT_KILLED_LOG("npcbots", "Wandering bot {} id {} class {} level {} KILLED {} {} id {} class {} level {} on their way to {}!",
                      me->GetName(), me->GetEntry(), uint32(_botclass), uint32(me->GetLevel()),
                      (u->IsPlayer() ? "player" : u->IsNPCBot() ? u->ToCreature()->GetBotAI()->IsWanderer() ? "wandering bot" : "bot" : u->IsNPCBotPet() ? "botpet" : "creature"),
                      u->GetName(), u->GetEntry(), uint32(u->GetClass()), uint32(u->GetLevel()),
-@@ -15926,7 +15995,12 @@ void bot_ai::KilledUnit(Unit* u)
+                     _travel_node_cur->GetName());
++#undef BOT_KILLED_LOG
              }
              else if (u->IsNPCBot() && u->ToCreature()->GetBotAI()->IsWanderer())
              {
+-                BOT_LOG_DEBUG("npcbots", "Bot {} id {} class {} level {} KILLED wandering bot {} id {} class {} level {} on their way to {}!",
 +#ifdef USE_CUSTOM_CHANGES
-+                //BOT_LOG_DEBUG("npcbots", "Bot {} id {} class {} level {} KILLED wandering bot {} id {} class {} level {} on their way to {}!",
-+                BOT_LOG_INFO("npcbots", "Bot {} id {} class {} level {} KILLED wandering bot {} id {} class {} level {} on their way to {}!",
++                //#define BOT_KILLED_LOG BOT_LOG_DEBUG
++#define BOT_KILLED_LOG BOT_LOG_INFO
 +#else
-                 BOT_LOG_DEBUG("npcbots", "Bot {} id {} class {} level {} KILLED wandering bot {} id {} class {} level {} on their way to {}!",
++#define BOT_KILLED_LOG BOT_LOG_DEBUG
 +#endif
++                BOT_KILLED_LOG("npcbots", "Bot {} id {} class {} level {} KILLED wandering bot {} id {} class {} level {} on their way to {}!",
                      me->GetName(), me->GetEntry(), uint32(_botclass), uint32(me->GetLevel()),
                      u->GetName(), u->GetEntry(), uint32(u->GetClass()), uint32(u->GetLevel()),
                      IsWanderer() ? _travel_node_cur->GetName() : "''");
-@@ -15935,7 +16009,13 @@ void bot_ai::KilledUnit(Unit* u)
++#undef BOT_KILLED_LOG
+             }
+         }
      }
  
      //handle BG kill BvP, BvB, BvC
@@ -227,7 +505,7 @@ index 3c859c1808..93375417ab 100644
      {
          Battleground* bg = GetBG();
          //could be removed from BG
-@@ -18506,6 +18586,28 @@ void bot_ai::CommonTimers(uint32 diff)
+@@ -18506,6 +18593,28 @@ void bot_ai::CommonTimers(uint32 diff)
              _rentTimer += diff;
      }
  
@@ -256,7 +534,7 @@ index 3c859c1808..93375417ab 100644
      if (me->IsInWorld())
      {
          if (_wmoAreaUpdateTimer > diff) _wmoAreaUpdateTimer -= diff;
-@@ -18541,7 +18643,13 @@ void bot_ai::CommonTimers(uint32 diff)
+@@ -18541,7 +18650,13 @@ void bot_ai::CommonTimers(uint32 diff)
  
  void bot_ai::UpdateReviveTimer(uint32 diff)
  {
@@ -270,7 +548,7 @@ index 3c859c1808..93375417ab 100644
          return;
  
      if (_reviveTimer > diff)        _reviveTimer -= diff;
-@@ -18629,12 +18737,41 @@ void bot_ai::Evade()
+@@ -18629,12 +18744,41 @@ void bot_ai::Evade()
  
      if (IsWanderer())
      {
@@ -312,7 +590,7 @@ index 3c859c1808..93375417ab 100644
  
              evadeDelayTimer = 12000;
              me->CastSpell(me, WANDERER_HEARTHSTONE);
-@@ -18714,6 +18851,23 @@ void bot_ai::Evade()
+@@ -18714,6 +18858,23 @@ void bot_ai::Evade()
                  OnWanderNodeReached();
  
                  WanderNode const* nextNode = GetNextTravelNode(&pos, false);
@@ -329,14 +607,14 @@ index 3c859c1808..93375417ab 100644
 +                if (me->GetMap()->GetEntry()->IsContinent())
 +                    //CharacterDatabase.DirectPExecute("UPDATE characters_playermap SET account={},name=\"{}\",class={},race={},level={},gender={},position_x={},position_y={},map={},zone={},extra_flags=64,online=1,taximask='',innTriggerId=1 where guid = {}",
 +                    //        1,me->GetName(),me->GetClass(),me->GetRace(),me->GetLevel(),me->GetGender(),me->GetPositionX(),me->GetPositionY(),me->GetMapId(),me->GetZoneId(),me->GetEntry());
-+                    CharacterDatabase.DirectPExecute("UPDATE characters_playermap SET level={},gender={},position_x={},position_y={},map={},zone={} where guid = {}",
++                    CharacterDatabase.PExecute("UPDATE characters_playermap SET level={},gender={},position_x={},position_y={},map={},zone={} where guid = {}",
 +                            me->GetLevel(),me->GetGender(),me->GetPositionX(),me->GetPositionY(),me->GetMapId(),me->GetZoneId(),me->GetEntry());
 +
 +#endif
                  if (!nextNode)
                  {
                      BOT_LOG_FATAL("npcbots", "Bot {} ({}) is unable to get next travel node! cur {}, last {}, position: {}. BOT WAS DISABLED",
-@@ -20394,6 +20548,18 @@ void bot_ai::OnBotEnterBattleground()
+@@ -20394,9 +20555,32 @@ void bot_ai::OnBotEnterBattleground()
              }
          });
  
@@ -355,6 +633,20 @@ index 3c859c1808..93375417ab 100644
          SetBotCommandState(BOT_COMMAND_STAY);
          if (startNode)
          {
++#ifdef USE_CUSTOM_CHANGES
++            // An arena bot was spawned at a node of the arena template's map (nagrand), not of the arena it
++            // plays: start from this map's node, else its home map stays nagrand and it hearthstones away
++            if (bg->isArena())
++            {
++                _travel_node_cur = startNode;
++                _travel_node_last = nullptr;
++                homepos.Relocate(startNode);
++            }
++
++#endif
+             if (TempSummon* wpc = me->GetMap()->SummonCreature(VISUAL_WAYPOINT, *startNode, nullptr, 1000))
+             {
+                 wpc->SetTempSummonType(TEMPSUMMON_TIMED_DESPAWN);
 diff --git a/src/server/game/AI/NpcBots/bot_ai.h b/src/server/game/AI/NpcBots/bot_ai.h
 index 74b97e29c5..6d29d12081 100644
 --- a/src/server/game/AI/NpcBots/bot_ai.h
@@ -391,7 +683,7 @@ index 55769863e2..f0d682adfb 100644
              else if (HasRole(BOT_ROLE_HEAL))
                  SEAL = WISDOM ? WISDOM : LIGHT ? LIGHT : RIGHT;
 diff --git a/src/server/game/AI/NpcBots/botdatamgr.cpp b/src/server/game/AI/NpcBots/botdatamgr.cpp
-index bca2478a18..eef01c6fd9 100644
+index 44b734ed74..61b9511819 100644
 --- a/src/server/game/AI/NpcBots/botdatamgr.cpp
 +++ b/src/server/game/AI/NpcBots/botdatamgr.cpp
 @@ -151,6 +151,20 @@ public:
@@ -439,7 +731,7 @@ index bca2478a18..eef01c6fd9 100644
 +    // Write to DB
 +    if (map->GetEntry()->IsContinent())
 +        //CharacterDatabase.DirectPExecute("INSERT INTO characters_playermap (guid,account,name,class,race,level,gender,position_x,position_y,map,zone,extra_flags,online,taximask,innTriggerId) VALUES (%u,1,\"%s\",%u,%u,%u,%u,%f,%f,%u,%u,64,1,'',1)",
-+        CharacterDatabase.DirectPExecute("INSERT INTO characters_playermap(guid,account,name,class,race,level,gender,position_x,position_y,map,zone,extra_flags,online,taximask,innTriggerId) VALUES ({},1,\"{}\",{},{},{},{},{},{},{},{},64,1,'',1)",
++        CharacterDatabase.PExecute("INSERT INTO characters_playermap(guid,account,name,class,race,level,gender,position_x,position_y,map,zone,extra_flags,online,taximask,innTriggerId) VALUES ({},1,\"{}\",{},{},{},{},{},{},{},{},64,1,'',1)",
 +                bot_id,bot_template.Name.c_str(),bot_extras->bclass,bot_extras->race,0,1,spawnLoc->m_positionX,spawnLoc->m_positionY,spawnLoc->GetMapId(),spawnLoc->GetZoneId());
 +#else
      BOT_LOG_DEBUG("npcbots", "Spawning wandering bot: {} ({}) class {} race {} fac {}, location: mapId {} {} ({})",
@@ -461,7 +753,31 @@ index bca2478a18..eef01c6fd9 100644
  
          CreatureTemplate& bot_template = _botsExtraCreatureTemplates[next_bot_id];
          //copy all fields
-@@ -1956,7 +1999,13 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
+@@ -866,6 +909,11 @@ void BotDataMgr::Update(uint32 diff)
+             ASSERT(bditr != _botsData.cend());
+             const bool is_owned = bditr->second.owner != 0;
+ 
++#ifdef USE_CUSTOM_CHANGES
++            if (!is_owned)
++                CharacterDatabase.PExecute("DELETE FROM characters_playermap WHERE guid = {}", bot_despawn_id);
++#endif
++
+             sBotGen->CleanExtraBotData(bot);
+ 
+             BOT_LOG_DEBUG("npcbots", "Despawned {} bot {} '{}' (orig {})", is_owned ? "dungeon" : "wanderer", bot_despawn_id, bot_name, bot_orig_id);
+@@ -1868,6 +1916,11 @@ void BotDataMgr::GenerateWanderingBots()
+ {
+     const uint32 wandering_bots_desired = BotCfg::GetDesiredWanderingBotsCount();
+ 
++#ifdef USE_CUSTOM_CHANGES
++    // Wanderer ids are never reused, so every row left from the previous run is a stale bot
++    CharacterDatabase.DirectExecute("DELETE FROM characters_playermap");
++#endif
++
+     if (wandering_bots_desired == 0)
+         return;
+ 
+@@ -1956,7 +2009,13 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
  
      uint32 tarteamplayers = BotCfg::GetBGTargetTeamPlayersCount(bgTypeId);
  
@@ -475,7 +791,7 @@ index bca2478a18..eef01c6fd9 100644
      {
          BOT_LOG_INFO("npcbots", "[Disabled] BG {} wandering bots generation is disabled (not implemented?)", uint32(bgTypeId));
          return true;
-@@ -2022,8 +2071,22 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
+@@ -2022,8 +2081,22 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
      uint32 needed_bots_count_a = (queued_players_a < tarteamplayers) ? (tarteamplayers - queued_players_a) : 0;
      uint32 needed_bots_count_h = (queued_players_h < tarteamplayers) ? (tarteamplayers - queued_players_h) : 0;
  
@@ -498,7 +814,7 @@ index bca2478a18..eef01c6fd9 100644
  
      if (needed_bots_count_a + needed_bots_count_h == 0)
      {
-@@ -2056,6 +2119,14 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
+@@ -2056,6 +2129,14 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
      std::array<NpcBotRegistry, 2> spawned_bots;
      auto& [spawned_bots_a, spawned_bots_h] = spawned_bots;
  
@@ -513,7 +829,7 @@ index bca2478a18..eef01c6fd9 100644
      if (needed_bots_count_a)
      {
          if (!sBotGen->GenerateWanderingBotsToSpawn(needed_bots_count_a, bg_template->GetMapId(), ALLIANCE, true, bracketEntry, &spawned_bots_a, spawned_a))
-@@ -2068,6 +2139,10 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
+@@ -2068,6 +2149,10 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
                      DespawnWandererBot(bot->GetEntry());
              return false;
          }
@@ -524,7 +840,7 @@ index bca2478a18..eef01c6fd9 100644
      }
      if (needed_bots_count_h)
      {
-@@ -2081,10 +2156,20 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
+@@ -2081,10 +2166,20 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
                      DespawnWandererBot(bot->GetEntry());
              return false;
          }
@@ -545,7 +861,7 @@ index bca2478a18..eef01c6fd9 100644
  
      botBGJoinEvents[groupLeader->GetGUID()].AddEventAtOffset([ammr = ammr, bgqTypeId = bgqTypeId]() {
          sBattlegroundMgr->ScheduleQueueUpdate(ammr, bgqTypeId);
-@@ -2105,7 +2190,15 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
+@@ -2105,7 +2200,15 @@ bool BotDataMgr::GenerateBattlegroundBots(Player const* groupLeader, [[maybe_unu
              queue->AddBotAsGroup(bot->GetGUID(), GetTeamIdForFaction(bot->GetFaction()) == TEAM_HORDE ? HORDE : ALLIANCE,
                  bracketEntry, false, gqinfo->ArenaTeamRating, ammr);
  
@@ -562,7 +878,7 @@ index bca2478a18..eef01c6fd9 100644
              BotBattlegroundEnterEvent* bbe = new BotBattlegroundEnterEvent(groupLeader->GetGUID(), bot->GetGUID(), bgqTypeId,
                  botBGJoinEvents[groupLeader->GetGUID()].CalculateTime(Milliseconds(uint32(INVITE_ACCEPT_WAIT_TIME) + uint32(BG_START_DELAY_2M))).count());
 diff --git a/src/server/game/AI/NpcBots/botmgr.cpp b/src/server/game/AI/NpcBots/botmgr.cpp
-index cf2209f7d7..d824ce5777 100644
+index cd1f8ddb0b..7a9b47335b 100644
 --- a/src/server/game/AI/NpcBots/botmgr.cpp
 +++ b/src/server/game/AI/NpcBots/botmgr.cpp
 @@ -634,7 +634,13 @@ void BotMgr::_teleportBot(Creature* bot, Map* newMap, float x, float y, float z,
@@ -729,7 +1045,7 @@ index c648e8e5a9..9aeae7e164 100644
  }
  //end npcbot
 diff --git a/src/server/game/Battlegrounds/Battleground.h b/src/server/game/Battlegrounds/Battleground.h
-index eb6ea9003c..2d9a191938 100644
+index bb5ffd0592..acb8ceef22 100644
 --- a/src/server/game/Battlegrounds/Battleground.h
 +++ b/src/server/game/Battlegrounds/Battleground.h
 @@ -163,7 +163,13 @@ enum BattlegroundTimeIntervals
@@ -747,17 +1063,47 @@ index eb6ea9003c..2d9a191938 100644
      BG_START_DELAY_30S              = 30000,                // ms (30 seconds)
      BG_START_DELAY_15S              = 15000,                // ms (15 seconds) Used only in arena
 diff --git a/src/server/game/Battlegrounds/BattlegroundMgr.cpp b/src/server/game/Battlegrounds/BattlegroundMgr.cpp
-index 798ae7a884..03820dc7ba 100644
+index 798ae7a884..4c51b11391 100644
 --- a/src/server/game/Battlegrounds/BattlegroundMgr.cpp
 +++ b/src/server/game/Battlegrounds/BattlegroundMgr.cpp
-@@ -330,6 +330,13 @@ Battleground* BattlegroundMgr::CreateNewBattleground(BattlegroundTypeId original
+@@ -47,6 +47,12 @@
+ #include "Player.h"
+ #include "World.h"
+ #include "WorldPacket.h"
++#ifdef USE_CUSTOM_CHANGES
++
++// npcbot
++#include "botwanderful.h"
++//end npcbot
++#endif
+ 
+ bool BattlegroundTemplate::IsArena() const
+ {
+@@ -330,6 +336,30 @@ Battleground* BattlegroundMgr::CreateNewBattleground(BattlegroundTypeId original
  {
      BattlegroundTypeId bgTypeId = GetRandomBG(originalBgTypeId);
  
 +#ifdef USE_CUSTOM_CHANGES
-+    // always nagrand skirm
-+    if (originalBgTypeId == 6)
-+        bgTypeId = BATTLEGROUND_NA;
++    // npcbot arena skirmish: a random arena whose map has npcbot spawn wander nodes, so the wandering
++    // bots that join it have a way round it (was: always nagrand); any arena when none has them
++    if (originalBgTypeId == BATTLEGROUND_AA && !isRated)
++    {
++        if (BattlegroundTemplate const* allArenas = GetBattlegroundTemplateByTypeId(originalBgTypeId))
++        {
++            std::vector<BattlegroundTemplate const*> arenas;
++            arenas.reserve(allArenas->MapIDs.size());
++            for (int32 mapId : allArenas->MapIDs)
++            {
++                BattlegroundTemplate const* arena = GetBattlegroundTemplateByMapId(mapId);
++                if (arena && arena->MinLevel <= bracketEntry->MinLevel &&
++                    WanderNode::FindInMapWPs(mapId, [](WanderNode const* wp) { return wp->HasFlag(BotWPFlags::BOTWP_FLAG_SPAWN); }))
++                    arenas.push_back(arena);
++            }
++
++            if (!arenas.empty())
++                bgTypeId = (*Trinity::Containers::SelectRandomWeightedContainerElement(arenas, [](BattlegroundTemplate const* arena) { return arena->Weight; }))->Id;
++        }
++    }
 +    //TC_LOG_INFO("server.loading", "CreateNewBG: %s originalBgTypeId: %s", std::to_string(bgTypeId), std::to_string(originalBgTypeId));
 +
 +#endif
@@ -802,7 +1148,7 @@ index e97160f81a..e1fb78da48 100644
  
      return ginfo;
 diff --git a/src/server/game/Battlegrounds/Zones/BattlegroundAB.cpp b/src/server/game/Battlegrounds/Zones/BattlegroundAB.cpp
-index dc55b0802c..1f981e87b0 100644
+index 9e6cd1fbf1..b8557137d9 100644
 --- a/src/server/game/Battlegrounds/Zones/BattlegroundAB.cpp
 +++ b/src/server/game/Battlegrounds/Zones/BattlegroundAB.cpp
 @@ -897,6 +897,9 @@ void BattlegroundAB::RewardKillScore(TeamId teamId, uint32 amount)
@@ -815,8 +1161,80 @@ index dc55b0802c..1f981e87b0 100644
      if (m_TeamScores[teamId] > BG_AB_MAX_TEAM_SCORE)
          m_TeamScores[teamId] = BG_AB_MAX_TEAM_SCORE;
      UpdateWorldState(teamId == TEAM_ALLIANCE ? BG_AB_OP_RESOURCES_ALLY : BG_AB_OP_RESOURCES_HORDE, m_TeamScores[teamId]);
+diff --git a/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp b/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp
+index f62611acb1..7ff5fe80d8 100644
+--- a/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp
++++ b/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp
+@@ -18,11 +18,27 @@
+ #include "BattlegroundRV.h"
+ #include "GameObject.h"
+ #include "Log.h"
++#ifdef USE_CUSTOM_CHANGES
++#include "Map.h" // npcbot
++#endif
+ #include "ObjectAccessor.h"
+ #include "Player.h"
+ #include "WorldPacket.h"
+ #include "WorldStatePackets.h"
+ 
++#ifdef USE_CUSTOM_CHANGES
++// npcbot
++static constexpr float PIT_MAX_Z = 27.0f;  // below it a unit is still in an elevator pit
++static constexpr float FLOOR_Z = 28.28f;   // the arena floor
++
++static void LiftOutOfPit(Unit* unit)
++{
++    if (unit && unit->IsAlive() && unit->GetPositionZ() < PIT_MAX_Z)
++        unit->NearTeleportTo(unit->GetPositionX(), unit->GetPositionY(), FLOOR_Z, unit->GetOrientation(), true);
++}
++//end npcbot
++
++#endif
+ BattlegroundRV::BattlegroundRV()
+ {
+     BgObjects.resize(BG_RV_OBJECT_MAX);
+@@ -45,6 +61,18 @@ void BattlegroundRV::PostUpdateImpl(uint32 diff)
+                 // Open fire (only at game start)
+                 for (uint8 i = BG_RV_OBJECT_FIRE_1; i <= BG_RV_OBJECT_FIREDOOR_2; ++i)
+                     DoorOpen(i);
++#ifdef USE_CUSTOM_CHANGES
++                // npcbot: the elevators only carry players (their client moves them), lift the bots and their pets out of the pits
++                for (auto const& [botGuid, bgBot] : GetBots())
++                {
++                    if (Creature* bot = GetBgMap()->GetCreature(botGuid))
++                    {
++                        LiftOutOfPit(bot);
++                        LiftOutOfPit(bot->GetBotsPet());
++                    }
++                }
++                //end npcbot
++#endif
+                 _timer = BG_RV_CLOSE_FIRE_TIMER;
+                 _state = BG_RV_STATE_CLOSE_FIRE;
+                 break;
+diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
+index 375439288f..37c2b40cfd 100644
+--- a/src/server/game/Entities/Creature/Creature.cpp
++++ b/src/server/game/Entities/Creature/Creature.cpp
+@@ -46,6 +46,7 @@
+ #include "QuestDef.h"
+ #include "ScriptedGossip.h"
+ #include "SpellAuraEffects.h"
++#include "SpellHistory.h"
+ #include "SpellMgr.h"
+ #include "TemporarySummon.h"
+ #include "Transport.h"
+@@ -3868,7 +3869,7 @@ bool Creature::HasSpellCooldown(uint32 spell_id) const
+     else if (bot_pet_AI)
+         return !bot_pet_AI->IsSpellReady(sSpellMgr->GetSpellInfo(spell_id)->GetFirstRankSpell()->Id, bot_pet_AI->GetLastDiff(), false);
+ 
+-    return false;
++    return GetSpellHistory()->HasCooldown(spell_id);
+ }
+ void Creature::AddBotSpellCooldown(uint32 spellId, uint32 cooldown)
+ {
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index ec4f1feb23..43f1f54f1c 100644
+index 90519339ce..abf3a72ee6 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -1328,6 +1328,13 @@ void Player::setDeathState(DeathState s)
@@ -833,7 +1251,7 @@ index ec4f1feb23..43f1f54f1c 100644
  }
  
  bool Player::BuildEnumData(PreparedQueryResult result, WorldPacket* data)
-@@ -21508,13 +21515,34 @@ void Player::InitDisplayIds()
+@@ -21503,13 +21510,34 @@ void Player::InitDisplayIds()
          case GENDER_FEMALE:
              SetDisplayId(info->displayId_f);
              SetNativeDisplayId(info->displayId_f);
@@ -869,10 +1287,10 @@ index ec4f1feb23..43f1f54f1c 100644
  }
  
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 6262961d99..b8cb901131 100644
+index b03732c28c..ea4aef83a7 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
-@@ -2257,6 +2257,10 @@ class TC_GAME_API Player : public Unit, public GridObject<Player>
+@@ -2265,6 +2265,10 @@ class TC_GAME_API Player : public Unit, public GridObject<Player>
          /***                      END NPCBOT SYSTEM                    ***/
          /*****************************************************************/
  
@@ -884,10 +1302,10 @@ index 6262961d99..b8cb901131 100644
          // Gamemaster whisper whitelist
          GuidList WhisperList;
 diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
-index 82950df2a7..dff01bee29 100644
+index d548c920b7..2f1d795dab 100644
 --- a/src/server/game/Entities/Unit/Unit.cpp
 +++ b/src/server/game/Entities/Unit/Unit.cpp
-@@ -1208,6 +1208,25 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
+@@ -1212,6 +1212,25 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
      // Script Hook For CalculateSpellDamageTaken -- Allow scripts to change the Damage post class mitigation calculations
      sScriptMgr->ModifySpellDamageTaken(damageInfo->target, damageInfo->attacker, damage);
  
@@ -913,7 +1331,7 @@ index 82950df2a7..dff01bee29 100644
      // Calculate absorb resist
      if (damage < 0)
          damage = 0;
-@@ -3467,7 +3486,16 @@ void Unit::ProcessTerrainStatusUpdate(ZLiquidStatus /*oldLiquidStatus*/, Optiona
+@@ -3471,7 +3490,16 @@ void Unit::ProcessTerrainStatusUpdate(ZLiquidStatus /*oldLiquidStatus*/, Optiona
  
  void Unit::DeMorph()
  {
@@ -930,8 +1348,113 @@ index 82950df2a7..dff01bee29 100644
  }
  
  Aura* Unit::_TryStackingOrRefreshingExistingAura(AuraCreateInfo& createInfo)
+@@ -5459,18 +5487,35 @@ void Unit::RemoveAllGameObjects()
+     }
+ }
+ 
++// A player in god mode (.cheat god) takes no damage, but the client lowers its health by the damage of the combat log packets:
++// send that damage as absorbed. Returns true if it was changed.
++static bool SendDamageAsAbsorbedInGodMode(Unit const* victim, uint32& damage, uint32& absorb)
++{
++    Player const* player = victim->ToPlayer();
++    if (!damage || !player || !player->GetCommandStatus(CHEAT_GOD))
++        return false;
++
++    absorb += damage;
++    damage = 0;
++    return true;
++}
++
+ void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage const* log)
+ {
++    uint32 damage = log->damage;
++    uint32 absorb = log->absorb;
++    SendDamageAsAbsorbedInGodMode(log->target, damage, absorb);
++
+     WorldPackets::CombatLog::SpellNonMeleeDamageLog packet;
+     packet.Me = log->target->GetGUID();
+     packet.CasterGUID = Object::GetGUID(log->attacker);
+     packet.SpellID = log->SpellID;
+-    packet.Damage = log->damage;
+-    if (log->damage > log->target->GetHealth())
+-        packet.Overkill = log->damage - log->target->GetHealth();
++    packet.Damage = damage;
++    if (damage > log->target->GetHealth())
++        packet.Overkill = damage - log->target->GetHealth();
+ 
+     packet.SchoolMask = log->schoolMask;
+-    packet.Absorbed = log->absorb;
++    packet.Absorbed = absorb;
+     packet.Resisted = log->resist;
+     packet.ShieldBlock = log->blocked;
+     packet.Periodic = log->periodicLog;
+@@ -5505,13 +5550,18 @@ void Unit::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* pInfo)
+     {
+         case SPELL_AURA_PERIODIC_DAMAGE:
+         case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+-            data << uint32(pInfo->damage);                  // damage
+-            data << uint32(pInfo->overDamage);              // overkill?
++        {
++            uint32 damage = pInfo->damage;
++            uint32 absorb = pInfo->absorb;
++            bool const godMode = SendDamageAsAbsorbedInGodMode(this, damage, absorb);
++            data << uint32(damage);                         // damage
++            data << uint32(godMode ? 0 : pInfo->overDamage); // overkill?
+             data << uint32(aura->GetSpellInfo()->GetSchoolMask());
+-            data << uint32(pInfo->absorb);                  // absorb
++            data << uint32(absorb);                         // absorb
+             data << uint32(pInfo->resist);                  // resist
+             data << uint8(pInfo->critical);                 // new 3.1.2 critical tick
+             break;
++        }
+         case SPELL_AURA_PERIODIC_HEAL:
+         case SPELL_AURA_OBS_MOD_HEALTH:
+             data << uint32(pInfo->damage);                  // damage
+@@ -5559,21 +5609,28 @@ void Unit::SendSpellDamageImmune(Unit* target, uint32 spellId)
+ 
+ void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
+ {
++    uint32 damage[] = { damageInfo->Damages[0].Damage, damageInfo->Damages[1].Damage };
++    uint32 absorb[] = { damageInfo->Damages[0].Absorb, damageInfo->Damages[1].Absorb };
++
+     WorldPackets::CombatLog::AttackerStateUpdate packet;
+     packet.Flags = damageInfo->HitInfo;
+     packet.AttackerGUID = damageInfo->Attacker->GetGUID();
+     packet.VictimGUID = damageInfo->Target->GetGUID();
+-    packet.Damage = damageInfo->Damages[0].Damage + damageInfo->Damages[1].Damage;
+-    int32 overkill = damageInfo->Damages[0].Damage + damageInfo->Damages[1].Damage - damageInfo->Target->GetHealth();
++    for (std::size_t i = 0; i < std::size(damage); ++i)
++        if (SendDamageAsAbsorbedInGodMode(damageInfo->Target, damage[i], absorb[i]))
++            packet.Flags |= HITINFO_FULL_ABSORB;            // the absorbed amount is only sent with an absorb flag
++
++    packet.Damage = damage[0] + damage[1];
++    int32 overkill = damage[0] + damage[1] - damageInfo->Target->GetHealth();
+     packet.OverDamage = (overkill < 0 ? 0 : overkill);
+ 
+     for (std::size_t i = 0; i < packet.SubDmg.size(); ++i)
+     {
+         WorldPackets::CombatLog::SubDamage& subDmg = packet.SubDmg[i];
+         subDmg.SchoolMask = damageInfo->Damages[i].DamageSchoolMask;    // School of sub damage
+-        subDmg.FDamage = damageInfo->Damages[i].Damage;                 // sub damage
+-        subDmg.Damage = damageInfo->Damages[i].Damage;                  // Sub Damage
+-        subDmg.Absorbed = damageInfo->Damages[i].Absorb;                // Absorb
++        subDmg.FDamage = damage[i];                                     // sub damage
++        subDmg.Damage = damage[i];                                      // Sub Damage
++        subDmg.Absorbed = absorb[i];                                    // Absorb
+         subDmg.Resisted = damageInfo->Damages[i].Resist;                // Resist
+     }
+ 
+@@ -5582,7 +5639,7 @@ void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
+     packet.RageGained = 0;
+ 
+     packet.SubDmgCount = 1;
+-    if (damageInfo->Damages[1].Damage || damageInfo->Damages[1].Absorb || damageInfo->Damages[1].Resist)
++    if (damage[1] || absorb[1] || damageInfo->Damages[1].Resist)
+         ++packet.SubDmgCount;
+ 
+     SendMessageToSet(packet.Write(), true);
 diff --git a/src/server/game/Entities/Unit/Unit.h b/src/server/game/Entities/Unit/Unit.h
-index cfb4443a7f..475e298a32 100644
+index 62f98284f1..96b7a4e706 100644
 --- a/src/server/game/Entities/Unit/Unit.h
 +++ b/src/server/game/Entities/Unit/Unit.h
 @@ -1298,6 +1298,11 @@ class TC_GAME_API Unit : public WorldObject
@@ -947,7 +1470,7 @@ index cfb4443a7f..475e298a32 100644
          Unit* GetFirstControlled() const;
          void RemoveAllControlled();
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index 918b6ddaf7..e195b00e65 100644
+index d0083aa76a..aa0ee6f79a 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -3128,9 +3128,21 @@ void ObjectMgr::LoadItemTemplates()
@@ -999,8 +1522,31 @@ index 742adb3378..f7d97e4aff 100644
      //check existence
      Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(BATTLEGROUND_AA);
      if (!bg)
+diff --git a/src/server/game/Instances/InstanceScript.cpp b/src/server/game/Instances/InstanceScript.cpp
+index 401b001b50..dff4bc055a 100644
+--- a/src/server/game/Instances/InstanceScript.cpp
++++ b/src/server/game/Instances/InstanceScript.cpp
+@@ -779,6 +779,7 @@ void InstanceScript::SendEncounterUnit(EncounterFrameType type, Unit const* unit
+ void InstanceScript::UpdateEncounterState(EncounterCreditType type, uint32 creditEntry, Unit* /*source*/)
+ {
+     uint32 dungeonId = 0;
++    uint32 const oldCompletedEncounters = completedEncounters;
+ 
+     for (DungeonEncounter const& encounter : sObjectMgr->GetDungeonEncounterList(instance->GetId(), instance->GetDifficultyID()))
+     {
+@@ -794,6 +795,10 @@ void InstanceScript::UpdateEncounterState(EncounterCreditType type, uint32 credi
+         }
+     }
+ 
++    // spell credits are given after the boss state was saved
++    if (completedEncounters != oldCompletedEncounters)
++        SaveToDB();
++
+     if (dungeonId)
+     {
+         Map::PlayerList const& players = instance->GetPlayers();
 diff --git a/src/server/game/Maps/Map.cpp b/src/server/game/Maps/Map.cpp
-index eb97791189..4f9f761a44 100644
+index 4744b189e5..48d5135de8 100644
 --- a/src/server/game/Maps/Map.cpp
 +++ b/src/server/game/Maps/Map.cpp
 @@ -1074,7 +1074,12 @@ void Map::RemoveFromMap(T *obj, bool remove)
@@ -1017,7 +1563,7 @@ index eb97791189..4f9f761a44 100644
      obj->ResetMap();
  
 diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
-index ad220f40a5..9aaa602b15 100644
+index 3d90cae8d3..7d022b4f44 100644
 --- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 +++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 @@ -1699,6 +1699,26 @@ void AuraEffect::HandleAuraModShapeshift(AuraApplication const* aurApp, uint8 mo
@@ -1047,11 +1593,22 @@ index ad220f40a5..9aaa602b15 100644
  
      if (apply)
      {
+@@ -2777,9 +2797,7 @@ void AuraEffect::HandleAuraModTotalThreat(AuraApplication const* aurApp, uint8 m
+     if (target->IsAlive() && target->GetTypeId() == TYPEID_UNIT &&
+         target->ToCreature()->IsNPCBotOrPet())
+     {
+-        Unit* caster = GetCaster();
+-        if (caster && caster->IsAlive())
+-            caster->GetThreatManager().UpdateMyTempModifiers();
++        target->GetThreatManager().UpdateMyTempModifiers();
+         return;
+     }
+     //end npcbot
 diff --git a/src/server/game/Spells/Spell.cpp b/src/server/game/Spells/Spell.cpp
-index b412f4a27b..ceae49f93f 100644
+index c5b3c194ba..49ef2a6fc3 100644
 --- a/src/server/game/Spells/Spell.cpp
 +++ b/src/server/game/Spells/Spell.cpp
-@@ -3296,7 +3296,15 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
+@@ -3301,7 +3301,15 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
  
      if (Player* player = m_caster->ToPlayer())
      {
@@ -1067,7 +1624,7 @@ index b412f4a27b..ceae49f93f 100644
          {
              // calculate cast time (calculated after first CheckCast check to prevent charge counting for first CheckCast fail)
              m_casttime = m_spellInfo->CalcCastTime(this);
-@@ -6269,7 +6277,13 @@ SpellCastResult Spell::CheckCast(bool strict, uint32* param1 /*= nullptr*/, uint
+@@ -6272,7 +6280,13 @@ SpellCastResult Spell::CheckCast(bool strict, uint32* param1 /*= nullptr*/, uint
                  if (unitCaster->GetTypeId() == TYPEID_PLAYER && !allowMount && !m_spellInfo->RequiredAreasID)
                      return SPELL_FAILED_NO_MOUNTS_ALLOWED;
  
@@ -1096,3 +1653,15 @@ index fe1852714d..81894c6ef1 100644
  
          return true;
      }
+diff --git a/src/tools/map_extractor/System.cpp b/src/tools/map_extractor/System.cpp
+index a3ea54ab16..1d8eaf1990 100644
+--- a/src/tools/map_extractor/System.cpp
++++ b/src/tools/map_extractor/System.cpp
+@@ -783,6 +783,7 @@ bool ConvertADT(std::string const& inputPath, std::string const& outputPath, int
+         map.liquidMapSize = sizeof(map_liquidHeader);
+         liquidHeader.fourcc = *reinterpret_cast<uint32 const*>(MAP_LIQUID_MAGIC);
+         liquidHeader.flags = 0;
++        liquidHeader.liquidFlags = 0;
+         liquidHeader.liquidType = 0;
+         liquidHeader.offsetX = minX;
+         liquidHeader.offsetY = minY;
