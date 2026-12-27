@@ -356,6 +356,10 @@ class TC_GAME_API Battleground
         //npcbot
         typedef std::map<ObjectGuid, BattlegroundBot> BattlegroundBotMap;
         [[nodiscard]] BattlegroundBotMap const& GetBots() const { return m_Bots; }
+#ifdef USE_CUSTOM_CHANGES
+        // The battle has begun but the bots must still wait where they are, without attacking
+        [[nodiscard]] virtual bool AreNpcBotsHeld() const { return false; }
+#endif
         //end npcbot
         BattlegroundPlayerMap const& GetPlayers() const { return m_Players; }
         uint32 GetPlayersSize() const { return uint32(m_Players.size()); }

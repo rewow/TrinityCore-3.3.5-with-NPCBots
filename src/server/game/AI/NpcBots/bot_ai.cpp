@@ -3634,6 +3634,10 @@ bool bot_ai::CanBotAttack(Unit const* target, int8 byspell, bool secondary) cons
         return false;
     if (HasBotCommandState(BOT_COMMAND_FULLSTOP | BOT_COMMAND_INACTION))
         return false;
+#ifdef USE_CUSTOM_CHANGES
+    if (GetBG() && GetBG()->AreNpcBotsHeld())
+        return false;
+#endif
     if (target->HasUnitState(UNIT_STATE_EVADE | UNIT_STATE_IN_FLIGHT))
         return false;
     if (target->IsCombatDisallowed())

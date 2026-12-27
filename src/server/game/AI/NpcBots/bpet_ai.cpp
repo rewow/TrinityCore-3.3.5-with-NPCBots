@@ -1,3 +1,6 @@
+#ifdef USE_CUSTOM_CHANGES
+#include "Battleground.h"
+#endif
 #include "bpet_ai.h"
 #include "bot_GridNotifiers.h"
 #include "botconfig.h"
@@ -1467,6 +1470,11 @@ Unit* bot_pet_ai::_getTarget(bool &reset) const
 {
     if (petOwner->GetBotAI()->HasBotCommandState(BOT_COMMAND_FULLSTOP | BOT_COMMAND_INACTION))
         return nullptr;
+#ifdef USE_CUSTOM_CHANGES
+    if (Battleground const* bg = petOwner->GetBotAI()->GetBG())
+        if (bg->AreNpcBotsHeld())
+            return nullptr;
+#endif
     if (petOwner->GetBotAI()->GetEngageTimer() > lastdiff)
         return nullptr;
 

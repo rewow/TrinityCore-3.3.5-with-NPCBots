@@ -20,6 +20,7 @@
 #include "Log.h"
 #ifdef USE_CUSTOM_CHANGES
 #include "Map.h" // npcbot
+#include "bot_ai.h" // npcbot
 #endif
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -62,13 +63,27 @@ void BattlegroundRV::PostUpdateImpl(uint32 diff)
                 for (uint8 i = BG_RV_OBJECT_FIRE_1; i <= BG_RV_OBJECT_FIREDOOR_2; ++i)
                     DoorOpen(i);
 #ifdef USE_CUSTOM_CHANGES
-                // npcbot: the elevators only carry players (their client moves them), lift the bots and their pets out of the pits
+                // The server doesn't move the elevators: lift everyone who is still in the pits
+                for (auto const& [playerGuid, bgPlayer] : GetPlayers())
+                {
+                    if (Player* player = ObjectAccessor::FindPlayer(playerGuid))
+                    {
+                        LiftOutOfPit(player);
+                        for (Unit* controlled : player->m_Controlled)
+                            LiftOutOfPit(controlled);
+                        for (uint8 i = SUMMON_SLOT_TOTEM_FIRE; i <= SUMMON_SLOT_TOTEM_AIR; ++i)
+                            LiftOutOfPit(GetBgMap()->GetCreature(player->m_SummonSlot[i]));
+                    }
+                }
+                // npcbot: and let go of the bots, they were held until now
                 for (auto const& [botGuid, bgBot] : GetBots())
                 {
                     if (Creature* bot = GetBgMap()->GetCreature(botGuid))
                     {
                         LiftOutOfPit(bot);
                         LiftOutOfPit(bot->GetBotsPet());
+                        if (bot->IsWandererBot())
+                            bot->GetBotAI()->RemoveBotCommandState(BOT_COMMAND_STAY);
                     }
                 }
                 //end npcbot

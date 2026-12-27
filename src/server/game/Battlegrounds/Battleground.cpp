@@ -567,6 +567,9 @@ inline void Battleground::_ProcessJoin(uint32 diff)
         }
 
         //npcbot: activate bots
+#ifdef USE_CUSTOM_CHANGES
+        if (!AreNpcBotsHeld()) // else the battleground activates them when it lets go of them
+#endif
         for (auto const& kv : m_Bots)
         {
             if (Creature const* bot = BotDataMgr::FindBot(kv.first.GetEntry()))

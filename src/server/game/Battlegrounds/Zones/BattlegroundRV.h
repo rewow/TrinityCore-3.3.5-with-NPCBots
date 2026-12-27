@@ -100,6 +100,11 @@ class BattlegroundRV : public Arena
 
         void HandleAreaTrigger(Player* Source, uint32 Trigger) override;
         bool SetupBattleground() override;
+#ifdef USE_CUSTOM_CHANGES
+
+        // npcbot: held until the elevators are up, else they run out of the pits and fight below the arena
+        bool AreNpcBotsHeld() const override { return GetStatus() == STATUS_IN_PROGRESS && _state == BG_RV_STATE_OPEN_FENCES; }
+#endif
 
     private:
         void PostUpdateImpl(uint32 diff) override;
