@@ -5487,18 +5487,35 @@ void Unit::RemoveAllGameObjects()
     }
 }
 
+// A player in god mode (.cheat god) takes no damage, but the client lowers its health by the damage of the combat log packets:
+// send that damage as absorbed. Returns true if it was changed.
+static bool SendDamageAsAbsorbedInGodMode(Unit const* victim, uint32& damage, uint32& absorb)
+{
+    Player const* player = victim->ToPlayer();
+    if (!damage || !player || !player->GetCommandStatus(CHEAT_GOD))
+        return false;
+
+    absorb += damage;
+    damage = 0;
+    return true;
+}
+
 void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage const* log)
 {
+    uint32 damage = log->damage;
+    uint32 absorb = log->absorb;
+    SendDamageAsAbsorbedInGodMode(log->target, damage, absorb);
+
     WorldPackets::CombatLog::SpellNonMeleeDamageLog packet;
     packet.Me = log->target->GetGUID();
     packet.CasterGUID = Object::GetGUID(log->attacker);
     packet.SpellID = log->SpellID;
-    packet.Damage = log->damage;
-    if (log->damage > log->target->GetHealth())
-        packet.Overkill = log->damage - log->target->GetHealth();
+    packet.Damage = damage;
+    if (damage > log->target->GetHealth())
+        packet.Overkill = damage - log->target->GetHealth();
 
     packet.SchoolMask = log->schoolMask;
-    packet.Absorbed = log->absorb;
+    packet.Absorbed = absorb;
     packet.Resisted = log->resist;
     packet.ShieldBlock = log->blocked;
     packet.Periodic = log->periodicLog;
@@ -5533,13 +5550,18 @@ void Unit::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* pInfo)
     {
         case SPELL_AURA_PERIODIC_DAMAGE:
         case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
-            data << uint32(pInfo->damage);                  // damage
-            data << uint32(pInfo->overDamage);              // overkill?
+        {
+            uint32 damage = pInfo->damage;
+            uint32 absorb = pInfo->absorb;
+            bool const godMode = SendDamageAsAbsorbedInGodMode(this, damage, absorb);
+            data << uint32(damage);                         // damage
+            data << uint32(godMode ? 0 : pInfo->overDamage); // overkill?
             data << uint32(aura->GetSpellInfo()->GetSchoolMask());
-            data << uint32(pInfo->absorb);                  // absorb
+            data << uint32(absorb);                         // absorb
             data << uint32(pInfo->resist);                  // resist
             data << uint8(pInfo->critical);                 // new 3.1.2 critical tick
             break;
+        }
         case SPELL_AURA_PERIODIC_HEAL:
         case SPELL_AURA_OBS_MOD_HEALTH:
             data << uint32(pInfo->damage);                  // damage
@@ -5587,21 +5609,28 @@ void Unit::SendSpellDamageImmune(Unit* target, uint32 spellId)
 
 void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
 {
+    uint32 damage[] = { damageInfo->Damages[0].Damage, damageInfo->Damages[1].Damage };
+    uint32 absorb[] = { damageInfo->Damages[0].Absorb, damageInfo->Damages[1].Absorb };
+
     WorldPackets::CombatLog::AttackerStateUpdate packet;
     packet.Flags = damageInfo->HitInfo;
     packet.AttackerGUID = damageInfo->Attacker->GetGUID();
     packet.VictimGUID = damageInfo->Target->GetGUID();
-    packet.Damage = damageInfo->Damages[0].Damage + damageInfo->Damages[1].Damage;
-    int32 overkill = damageInfo->Damages[0].Damage + damageInfo->Damages[1].Damage - damageInfo->Target->GetHealth();
+    for (std::size_t i = 0; i < std::size(damage); ++i)
+        if (SendDamageAsAbsorbedInGodMode(damageInfo->Target, damage[i], absorb[i]))
+            packet.Flags |= HITINFO_FULL_ABSORB;            // the absorbed amount is only sent with an absorb flag
+
+    packet.Damage = damage[0] + damage[1];
+    int32 overkill = damage[0] + damage[1] - damageInfo->Target->GetHealth();
     packet.OverDamage = (overkill < 0 ? 0 : overkill);
 
     for (std::size_t i = 0; i < packet.SubDmg.size(); ++i)
     {
         WorldPackets::CombatLog::SubDamage& subDmg = packet.SubDmg[i];
         subDmg.SchoolMask = damageInfo->Damages[i].DamageSchoolMask;    // School of sub damage
-        subDmg.FDamage = damageInfo->Damages[i].Damage;                 // sub damage
-        subDmg.Damage = damageInfo->Damages[i].Damage;                  // Sub Damage
-        subDmg.Absorbed = damageInfo->Damages[i].Absorb;                // Absorb
+        subDmg.FDamage = damage[i];                                     // sub damage
+        subDmg.Damage = damage[i];                                      // Sub Damage
+        subDmg.Absorbed = absorb[i];                                    // Absorb
         subDmg.Resisted = damageInfo->Damages[i].Resist;                // Resist
     }
 
@@ -5610,7 +5639,7 @@ void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
     packet.RageGained = 0;
 
     packet.SubDmgCount = 1;
-    if (damageInfo->Damages[1].Damage || damageInfo->Damages[1].Absorb || damageInfo->Damages[1].Resist)
+    if (damage[1] || absorb[1] || damageInfo->Damages[1].Resist)
         ++packet.SubDmgCount;
 
     SendMessageToSet(packet.Write(), true);
