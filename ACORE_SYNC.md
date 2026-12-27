@@ -53,6 +53,8 @@ None.
 | `src/server/game/Spells/Auras/SpellAuraEffects.cpp` | `HandleAuraModTotalThreat` | `c7c9a8e879` | npcbot branch: the target's modifiers |
 | `src/server/game/Entities/Unit/Unit.cpp` | `SendSpellNonMeleeDamageLog`, `SendPeriodicAuraLog`, `SendAttackStateUpdate` | `8bd999c449` | `.cheat god`: damage sent as absorbed. Not from one of my commits: AzerothCore's own `5aed4dd19` (Petric), added at my request on 2026-12-27 |
 | `src/server/game/Instances/InstanceScript.cpp` | `UpdateEncounterState` | `15c8790471` | completed encounters saved when a credit changes them; only in this fork, not from AzerothCore |
+| `src/server/game/Server/Protocol/Opcodes.cpp` | `CMSG_REQUEST_VEHICLE_SWITCH_SEAT` | `18c7f0cb6b` | the right handler; the same line as TrinityCore's own `7888fbe6ff`, so it goes away with an upstream merge. Not from AzerothCore |
+| `src/server/scripts/Northrend/Nexus/Nexus/boss_keristrasza.cpp` | `CheckContainmentSpheres` | `2c23e76229` | the loop includes Telestra's sphere; not from AzerothCore |
 
 ## Flagged for upstream
 
@@ -60,6 +62,7 @@ None.
 - `.cheat god` health bar: kept in this fork only (my decision, 2026-12-27).
 - `liquidFlags`: a TrinityCore bug. Sent to TrinityCore and merged there on 2026-12-27 (`f7bd663c44`), so it comes with an upstream merge.
 - `HasSpellCooldown`: an NPCBots bug in both of its forks. A PR is worth it after a test of its own (the Oculus drakes).
+- `boss_keristrasza.cpp`: a TrinityCore bug, still in its `3.3.5` branch on 2026-12-27. No decision yet; a PR is worth it after a test in the Nexus (frozen after two spheres, freed after the third).
 - The bot threat: here the npcbot branch only follows TrinityCore's own player code, so nothing to send for this fork; in the AzerothCore fork it is an NPCBots bug. No in-game case that shows it yet.
 
 ## Tests
