@@ -18,11 +18,27 @@
 #include "BattlegroundRV.h"
 #include "GameObject.h"
 #include "Log.h"
+#ifdef USE_CUSTOM_CHANGES
+#include "Map.h" // npcbot
+#endif
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "WorldPacket.h"
 #include "WorldStatePackets.h"
 
+#ifdef USE_CUSTOM_CHANGES
+// npcbot
+static constexpr float PIT_MAX_Z = 27.0f;  // below it a unit is still in an elevator pit
+static constexpr float FLOOR_Z = 28.28f;   // the arena floor
+
+static void LiftOutOfPit(Unit* unit)
+{
+    if (unit && unit->IsAlive() && unit->GetPositionZ() < PIT_MAX_Z)
+        unit->NearTeleportTo(unit->GetPositionX(), unit->GetPositionY(), FLOOR_Z, unit->GetOrientation(), true);
+}
+//end npcbot
+
+#endif
 BattlegroundRV::BattlegroundRV()
 {
     BgObjects.resize(BG_RV_OBJECT_MAX);
@@ -45,6 +61,18 @@ void BattlegroundRV::PostUpdateImpl(uint32 diff)
                 // Open fire (only at game start)
                 for (uint8 i = BG_RV_OBJECT_FIRE_1; i <= BG_RV_OBJECT_FIREDOOR_2; ++i)
                     DoorOpen(i);
+#ifdef USE_CUSTOM_CHANGES
+                // npcbot: the elevators only carry players (their client moves them), lift the bots and their pets out of the pits
+                for (auto const& [botGuid, bgBot] : GetBots())
+                {
+                    if (Creature* bot = GetBgMap()->GetCreature(botGuid))
+                    {
+                        LiftOutOfPit(bot);
+                        LiftOutOfPit(bot->GetBotsPet());
+                    }
+                }
+                //end npcbot
+#endif
                 _timer = BG_RV_CLOSE_FIRE_TIMER;
                 _state = BG_RV_STATE_CLOSE_FIRE;
                 break;
