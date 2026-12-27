@@ -58,8 +58,9 @@ None.
 
 - `InstanceScript.cpp`: PR open at TrinityCore since 2026-12-27. If it is changed or rejected, follow it here.
 - `.cheat god` health bar: kept in this fork only (my decision, 2026-12-27).
-- `liquidFlags`: a TrinityCore bug. No decision yet; a PR is worth it, the fix is one line.
-- `HasSpellCooldown` and the bot threat: NPCBots bugs, for its TrinityCore fork. No decision yet.
+- `liquidFlags`: a TrinityCore bug. Sent to TrinityCore and merged there on 2026-12-27 (`f7bd663c44`), so it comes with an upstream merge.
+- `HasSpellCooldown`: an NPCBots bug in both of its forks. A PR is worth it after a test of its own (the Oculus drakes).
+- The bot threat: here the npcbot branch only follows TrinityCore's own player code, so nothing to send for this fork; in the AzerothCore fork it is an NPCBots bug. No in-game case that shows it yet.
 
 ## Tests
 
