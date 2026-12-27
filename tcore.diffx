@@ -328,7 +328,7 @@ index a0841d0752..7a23778eea 100644
  #endif
          }
 diff --git a/src/server/game/AI/NpcBots/bot_ai.cpp b/src/server/game/AI/NpcBots/bot_ai.cpp
-index bae9c25c00..3560539d05 100644
+index bae9c25c00..3b903d48c5 100644
 --- a/src/server/game/AI/NpcBots/bot_ai.cpp
 +++ b/src/server/game/AI/NpcBots/bot_ai.cpp
 @@ -455,6 +455,11 @@ void bot_ai::ResetBotAI(uint8 resetType)
@@ -397,7 +397,18 @@ index bae9c25c00..3560539d05 100644
      }
      if (force)
      {
-@@ -3645,6 +3682,12 @@ bool bot_ai::CanBotAttack(Unit const* target, int8 byspell, bool secondary) cons
+@@ -3597,6 +3634,10 @@ bool bot_ai::CanBotAttack(Unit const* target, int8 byspell, bool secondary) cons
+         return false;
+     if (HasBotCommandState(BOT_COMMAND_FULLSTOP | BOT_COMMAND_INACTION))
+         return false;
++#ifdef USE_CUSTOM_CHANGES
++    if (GetBG() && GetBG()->AreNpcBotsHeld())
++        return false;
++#endif
+     if (target->HasUnitState(UNIT_STATE_EVADE | UNIT_STATE_IN_FLIGHT))
+         return false;
+     if (target->IsCombatDisallowed())
+@@ -3645,6 +3686,12 @@ bool bot_ai::CanBotAttack(Unit const* target, int8 byspell, bool secondary) cons
              case 4952: case 17578: case 24792: case 30527: case 31143: case 31144: case 31146: // training dummy
              case 32541: case 32542: case 32543: case 32545: case 32546: case 32547: case 32666: case 32667: // training dummy
              case 7668: case 7669: case 7670: case 7671: // Blasted Lands servants
@@ -410,7 +421,7 @@ index bae9c25c00..3560539d05 100644
                  return false;
              case 21416: case 21709: case 21710: case 21711: // Shadowmoon Valley Broken element corruptors
                  if (target->HasAuraTypeWithMiscvalue(SPELL_AURA_SCHOOL_IMMUNITY, 127))
-@@ -5815,7 +5858,13 @@ uint32 bot_ai::_selectMountSpell() const
+@@ -5815,7 +5862,13 @@ uint32 bot_ai::_selectMountSpell() const
      {
          using MountArray = std::array<uint32, NUM_MOUNTS_PER_SPEED>;
  
@@ -424,7 +435,7 @@ index bae9c25c00..3560539d05 100644
          bool useSlowMount = can_fly ? (me->GetLevel() < 70 || maxMountSpeed < 220) : (me->GetLevel() < minLevel100 || maxMountSpeed < 80);
  
          if (!can_fly)
-@@ -15853,7 +15902,12 @@ void bot_ai::JustDied(Unit* u)
+@@ -15853,7 +15906,12 @@ void bot_ai::JustDied(Unit* u)
  
      if (IsWanderer() && me->GetMap()->IsBattlegroundOrArena())
      {
@@ -437,7 +448,7 @@ index bae9c25c00..3560539d05 100644
          {
              TeamId my_team = BotDataMgr::GetTeamIdForFaction(me->GetFaction());
              if (WorldSafeLocsEntry const* gy = bg->GetClosestGraveyardForBot(*me, my_team == TEAM_HORDE ? HORDE : ALLIANCE))
-@@ -15861,15 +15915,28 @@ void bot_ai::JustDied(Unit* u)
+@@ -15861,15 +15919,28 @@ void bot_ai::JustDied(Unit* u)
                  Position pos(gy->Loc.X, gy->Loc.Y, gy->Loc.Z, me->GetOrientation());
                  Events.AddEventAtOffset([me = me, pos = pos]() { BotMgr::TeleportBot(me, me->GetMap(), &pos, true); }, 5s);
              }
@@ -467,7 +478,7 @@ index bae9c25c00..3560539d05 100644
      }
  
      _reviveTimer = (IsWanderer() && !(u && u->IsControlledByPlayer())) ? REVIVE_TIMER_MEDIUM :
-@@ -15918,24 +15985,44 @@ void bot_ai::KilledUnit(Unit* u)
+@@ -15918,24 +15989,44 @@ void bot_ai::KilledUnit(Unit* u)
          {
              if (IsWanderer())
              {
@@ -514,7 +525,7 @@ index bae9c25c00..3560539d05 100644
      {
          Battleground* bg = GetBG();
          //could be removed from BG
-@@ -18506,6 +18593,28 @@ void bot_ai::CommonTimers(uint32 diff)
+@@ -18506,6 +18597,28 @@ void bot_ai::CommonTimers(uint32 diff)
              _rentTimer += diff;
      }
  
@@ -543,7 +554,7 @@ index bae9c25c00..3560539d05 100644
      if (me->IsInWorld())
      {
          if (_wmoAreaUpdateTimer > diff) _wmoAreaUpdateTimer -= diff;
-@@ -18541,7 +18650,13 @@ void bot_ai::CommonTimers(uint32 diff)
+@@ -18541,7 +18654,13 @@ void bot_ai::CommonTimers(uint32 diff)
  
  void bot_ai::UpdateReviveTimer(uint32 diff)
  {
@@ -557,7 +568,7 @@ index bae9c25c00..3560539d05 100644
          return;
  
      if (_reviveTimer > diff)        _reviveTimer -= diff;
-@@ -18629,12 +18744,41 @@ void bot_ai::Evade()
+@@ -18629,12 +18748,41 @@ void bot_ai::Evade()
  
      if (IsWanderer())
      {
@@ -599,7 +610,7 @@ index bae9c25c00..3560539d05 100644
  
              evadeDelayTimer = 12000;
              me->CastSpell(me, WANDERER_HEARTHSTONE);
-@@ -18714,6 +18858,23 @@ void bot_ai::Evade()
+@@ -18714,6 +18862,23 @@ void bot_ai::Evade()
                  OnWanderNodeReached();
  
                  WanderNode const* nextNode = GetNextTravelNode(&pos, false);
@@ -623,7 +634,7 @@ index bae9c25c00..3560539d05 100644
                  if (!nextNode)
                  {
                      BOT_LOG_FATAL("npcbots", "Bot {} ({}) is unable to get next travel node! cur {}, last {}, position: {}. BOT WAS DISABLED",
-@@ -20394,9 +20555,32 @@ void bot_ai::OnBotEnterBattleground()
+@@ -20394,9 +20559,32 @@ void bot_ai::OnBotEnterBattleground()
              }
          });
  
@@ -904,6 +915,29 @@ index cd1f8ddb0b..7a9b47335b 100644
              {
                  Battleground* bg = botai->GetBG();
                  if (!bg)
+diff --git a/src/server/game/AI/NpcBots/bpet_ai.cpp b/src/server/game/AI/NpcBots/bpet_ai.cpp
+index 88e5d4be79..c4bab4eb39 100644
+--- a/src/server/game/AI/NpcBots/bpet_ai.cpp
++++ b/src/server/game/AI/NpcBots/bpet_ai.cpp
+@@ -1,3 +1,6 @@
++#ifdef USE_CUSTOM_CHANGES
++#include "Battleground.h"
++#endif
+ #include "bpet_ai.h"
+ #include "bot_GridNotifiers.h"
+ #include "botconfig.h"
+@@ -1467,6 +1470,11 @@ Unit* bot_pet_ai::_getTarget(bool &reset) const
+ {
+     if (petOwner->GetBotAI()->HasBotCommandState(BOT_COMMAND_FULLSTOP | BOT_COMMAND_INACTION))
+         return nullptr;
++#ifdef USE_CUSTOM_CHANGES
++    if (Battleground const* bg = petOwner->GetBotAI()->GetBG())
++        if (bg->AreNpcBotsHeld())
++            return nullptr;
++#endif
+     if (petOwner->GetBotAI()->GetEngageTimer() > lastdiff)
+         return nullptr;
+ 
 diff --git a/src/server/game/Battlegrounds/Arena.cpp b/src/server/game/Battlegrounds/Arena.cpp
 index afe336c0fc..583df6f0b5 100644
 --- a/src/server/game/Battlegrounds/Arena.cpp
@@ -1023,10 +1057,20 @@ index afe336c0fc..583df6f0b5 100644
      UpdateArenaWorldState();
  }
 diff --git a/src/server/game/Battlegrounds/Battleground.cpp b/src/server/game/Battlegrounds/Battleground.cpp
-index c648e8e5a9..9aeae7e164 100644
+index c648e8e5a9..5be9d0826d 100644
 --- a/src/server/game/Battlegrounds/Battleground.cpp
 +++ b/src/server/game/Battlegrounds/Battleground.cpp
-@@ -1530,6 +1530,12 @@ bool Battleground::UpdatePlayerScore(Player* player, uint32 type, uint32 value,
+@@ -567,6 +567,9 @@ inline void Battleground::_ProcessJoin(uint32 diff)
+         }
+ 
+         //npcbot: activate bots
++#ifdef USE_CUSTOM_CHANGES
++        if (!AreNpcBotsHeld()) // else the battleground activates them when it lets go of them
++#endif
+         for (auto const& kv : m_Bots)
+         {
+             if (Creature const* bot = BotDataMgr::FindBot(kv.first.GetEntry()))
+@@ -1530,6 +1533,12 @@ bool Battleground::UpdatePlayerScore(Player* player, uint32 type, uint32 value,
      else
          itr->second->UpdateScore(type, value);
  
@@ -1039,7 +1083,7 @@ index c648e8e5a9..9aeae7e164 100644
      return true;
  }
  
-@@ -1541,6 +1547,13 @@ bool Battleground::UpdateBotScore(Creature const* bot, uint32 type, uint32 value
+@@ -1541,6 +1550,13 @@ bool Battleground::UpdateBotScore(Creature const* bot, uint32 type, uint32 value
          return false;
  
      itr->second->UpdateScore(type, value);
@@ -1054,7 +1098,7 @@ index c648e8e5a9..9aeae7e164 100644
  }
  //end npcbot
 diff --git a/src/server/game/Battlegrounds/Battleground.h b/src/server/game/Battlegrounds/Battleground.h
-index bb5ffd0592..acb8ceef22 100644
+index bb5ffd0592..90c2df3def 100644
 --- a/src/server/game/Battlegrounds/Battleground.h
 +++ b/src/server/game/Battlegrounds/Battleground.h
 @@ -163,7 +163,13 @@ enum BattlegroundTimeIntervals
@@ -1071,6 +1115,17 @@ index bb5ffd0592..acb8ceef22 100644
      BG_START_DELAY_1M               = 60000,                // ms (1 minute)
      BG_START_DELAY_30S              = 30000,                // ms (30 seconds)
      BG_START_DELAY_15S              = 15000,                // ms (15 seconds) Used only in arena
+@@ -350,6 +356,10 @@ class TC_GAME_API Battleground
+         //npcbot
+         typedef std::map<ObjectGuid, BattlegroundBot> BattlegroundBotMap;
+         [[nodiscard]] BattlegroundBotMap const& GetBots() const { return m_Bots; }
++#ifdef USE_CUSTOM_CHANGES
++        // The battle has begun but the bots must still wait where they are, without attacking
++        [[nodiscard]] virtual bool AreNpcBotsHeld() const { return false; }
++#endif
+         //end npcbot
+         BattlegroundPlayerMap const& GetPlayers() const { return m_Players; }
+         uint32 GetPlayersSize() const { return uint32(m_Players.size()); }
 diff --git a/src/server/game/Battlegrounds/BattlegroundMgr.cpp b/src/server/game/Battlegrounds/BattlegroundMgr.cpp
 index 798ae7a884..4c51b11391 100644
 --- a/src/server/game/Battlegrounds/BattlegroundMgr.cpp
@@ -1171,15 +1226,16 @@ index 9e6cd1fbf1..b8557137d9 100644
          m_TeamScores[teamId] = BG_AB_MAX_TEAM_SCORE;
      UpdateWorldState(teamId == TEAM_ALLIANCE ? BG_AB_OP_RESOURCES_ALLY : BG_AB_OP_RESOURCES_HORDE, m_TeamScores[teamId]);
 diff --git a/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp b/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp
-index f62611acb1..7ff5fe80d8 100644
+index f62611acb1..67d8747e8d 100644
 --- a/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp
 +++ b/src/server/game/Battlegrounds/Zones/BattlegroundRV.cpp
-@@ -18,11 +18,27 @@
+@@ -18,11 +18,28 @@
  #include "BattlegroundRV.h"
  #include "GameObject.h"
  #include "Log.h"
 +#ifdef USE_CUSTOM_CHANGES
 +#include "Map.h" // npcbot
++#include "bot_ai.h" // npcbot
 +#endif
  #include "ObjectAccessor.h"
  #include "Player.h"
@@ -1202,18 +1258,32 @@ index f62611acb1..7ff5fe80d8 100644
  BattlegroundRV::BattlegroundRV()
  {
      BgObjects.resize(BG_RV_OBJECT_MAX);
-@@ -45,6 +61,18 @@ void BattlegroundRV::PostUpdateImpl(uint32 diff)
+@@ -45,6 +62,32 @@ void BattlegroundRV::PostUpdateImpl(uint32 diff)
                  // Open fire (only at game start)
                  for (uint8 i = BG_RV_OBJECT_FIRE_1; i <= BG_RV_OBJECT_FIREDOOR_2; ++i)
                      DoorOpen(i);
 +#ifdef USE_CUSTOM_CHANGES
-+                // npcbot: the elevators only carry players (their client moves them), lift the bots and their pets out of the pits
++                // The server doesn't move the elevators: lift everyone who is still in the pits
++                for (auto const& [playerGuid, bgPlayer] : GetPlayers())
++                {
++                    if (Player* player = ObjectAccessor::FindPlayer(playerGuid))
++                    {
++                        LiftOutOfPit(player);
++                        for (Unit* controlled : player->m_Controlled)
++                            LiftOutOfPit(controlled);
++                        for (uint8 i = SUMMON_SLOT_TOTEM_FIRE; i <= SUMMON_SLOT_TOTEM_AIR; ++i)
++                            LiftOutOfPit(GetBgMap()->GetCreature(player->m_SummonSlot[i]));
++                    }
++                }
++                // npcbot: and let go of the bots, they were held until now
 +                for (auto const& [botGuid, bgBot] : GetBots())
 +                {
 +                    if (Creature* bot = GetBgMap()->GetCreature(botGuid))
 +                    {
 +                        LiftOutOfPit(bot);
 +                        LiftOutOfPit(bot->GetBotsPet());
++                        if (bot->IsWandererBot())
++                            bot->GetBotAI()->RemoveBotCommandState(BOT_COMMAND_STAY);
 +                    }
 +                }
 +                //end npcbot
@@ -1221,6 +1291,22 @@ index f62611acb1..7ff5fe80d8 100644
                  _timer = BG_RV_CLOSE_FIRE_TIMER;
                  _state = BG_RV_STATE_CLOSE_FIRE;
                  break;
+diff --git a/src/server/game/Battlegrounds/Zones/BattlegroundRV.h b/src/server/game/Battlegrounds/Zones/BattlegroundRV.h
+index e990bf71c1..47b1420592 100644
+--- a/src/server/game/Battlegrounds/Zones/BattlegroundRV.h
++++ b/src/server/game/Battlegrounds/Zones/BattlegroundRV.h
+@@ -100,6 +100,11 @@ class BattlegroundRV : public Arena
+ 
+         void HandleAreaTrigger(Player* Source, uint32 Trigger) override;
+         bool SetupBattleground() override;
++#ifdef USE_CUSTOM_CHANGES
++
++        // npcbot: held until the elevators are up, else they run out of the pits and fight below the arena
++        bool AreNpcBotsHeld() const override { return GetStatus() == STATUS_IN_PROGRESS && _state == BG_RV_STATE_OPEN_FENCES; }
++#endif
+ 
+     private:
+         void PostUpdateImpl(uint32 diff) override;
 diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
 index 375439288f..37c2b40cfd 100644
 --- a/src/server/game/Entities/Creature/Creature.cpp

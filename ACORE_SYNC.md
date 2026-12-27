@@ -13,7 +13,7 @@ AzerothCore HEAD when last checked: `e7082cdf7` (2026-12-27). Pending: 1 (`9c249
 | 3 | 2026-10-07 | `f913afc72` | Skip the custom DisplayID log for headless sessions | not applicable |  |  | No headless sessions: nothing named `IsHeadless` in `src/server/game`. |
 | 4 | 2026-10-23 | `678e8d765` | Add custom sql for characters_playermap and the extra wander nodes | applied | `66b4f19b63` | sql | Five files unchanged; the Nagrand one was already here (`137e5e8dfc`). Nodes 4221 / 4063 are the same nodes here (`db489`, `db331`) with the same one-way link. |
 | 5 | 2026-10-23 | `d9d814a7b` | Fix stale and blocking characters_playermap writes for wandering bots | applied | `0912dc4b70` | USE_CUSTOM_CHANGES | Synced before this ledger. |
-| 6 | 2026-11-27 | `1be0c8f1e` | Play arena skirmishes with npcbots on every arena, not only Nagrand | adapted | `f0af9c82d6`, `e8654de5fe` | USE_CUSTOM_CHANGES, sql | `BattlegroundMgr::CreateNewBattleground` chooses over the `MapIDs` of the All Arena template with `BattlegroundTemplate::Weight`. `BattlegroundRV::PostUpdateImpl` lifts only bots and their pets (AzerothCore's own code also teleports the players; here they ride the elevators), with `NearTeleportTo` in place of `TeleportUnitToNewZ`. TrinityCore's world database disables Dalaran Sewers and the Ring of Valor (`disables`, sourceType 3), AzerothCore's doesn't: enabled by a custom sql file of their own (`e8654de5fe`). |
+| 6 | 2026-11-27 | `1be0c8f1e` | Play arena skirmishes with npcbots on every arena, not only Nagrand | adapted | `f0af9c82d6`, `e8654de5fe`, `28ee932f44` | USE_CUSTOM_CHANGES, sql | `BattlegroundMgr::CreateNewBattleground` chooses over the `MapIDs` of the All Arena template with `BattlegroundTemplate::Weight`. `BattlegroundRV::PostUpdateImpl` lifts the bots, and the players with their pets and totems as AzerothCore's own code does (here the server doesn't move the elevators), with `NearTeleportTo` in place of `TeleportUnitToNewZ`. Only here: `Battleground::AreNpcBotsHeld`, the bots wait without attacking until the elevators are up (`28ee932f44`). TrinityCore's world database disables Dalaran Sewers and the Ring of Valor (`disables`, sourceType 3), AzerothCore's doesn't: enabled by a custom sql file of their own (`e8654de5fe`). |
 | 7 | 2026-11-27 | `3557bfa4e` | Count npcbot damage, healing and kills on the arena score board | already there |  |  | `Arena::AddBot` stores `BotScores[bot->GetGUID()]` once. |
 | 8 | 2026-12-09 | `417f02149` | fix(Tools/MapExtractor): initialize liquidFlags in the map liquid header | applied | `18ec3d9dcc` | none (upstream bug) | `src/tools/map_extractor/System.cpp`, `ConvertADT`. |
 | 9 | 2026-12-13 | `7d56e815e` | Fix npcbot spirit guide lookup in Battleground::_ProcessResurrect (upstream bug from fe4bcf686) | already there |  |  | `Battleground::_ProcessResurrect` looks the guide up by `itr->first`. |
@@ -38,6 +38,12 @@ Nothing is split off. `9c24937a6` waits for a run on Linux.
 
 None.
 
+## Noted in AzerothCore, not changed there
+
+- Ring of Valor: `Battleground::_ProcessJoin` releases the bots when the battle begins there too, 20 s before the lift,
+  so they can probably also leave the pits and kill a player down there. Read in the code only, not tested. The fix
+  here is `28ee932f44`.
+
 ## Unguarded fixes
 
 | File | Function | TC commit | What |
@@ -59,4 +65,4 @@ None.
 
 | Date | PC | What | Result |
 | --- | --- | --- | --- |
-| 2026-12-27 | home pc (Windows) | The arenas, the Ring of Valor pits, the updater's sql and the god mode bar, with wow_autoplay's regression sample on this commit | in `my_wow/c#/wow_autoplay/REGRESSION_STATUS.md` and its `tested_revisions.json` |
+| 2026-12-27 | jonasus 022e0c446c (Windows) | The arenas, the Ring of Valor pits, the updater's sql and the god mode bar, with wow_autoplay's regression sample on this commit | in `my_wow/c#/wow_autoplay/REGRESSION_STATUS.md` and its `tested_revisions.json` |
