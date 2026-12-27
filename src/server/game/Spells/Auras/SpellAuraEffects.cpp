@@ -2797,9 +2797,7 @@ void AuraEffect::HandleAuraModTotalThreat(AuraApplication const* aurApp, uint8 m
     if (target->IsAlive() && target->GetTypeId() == TYPEID_UNIT &&
         target->ToCreature()->IsNPCBotOrPet())
     {
-        Unit* caster = GetCaster();
-        if (caster && caster->IsAlive())
-            caster->GetThreatManager().UpdateMyTempModifiers();
+        target->GetThreatManager().UpdateMyTempModifiers();
         return;
     }
     //end npcbot
