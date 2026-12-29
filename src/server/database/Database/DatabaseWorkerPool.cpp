@@ -419,9 +419,11 @@ uint32 DatabaseWorkerPool<T>::OpenConnections(InternalIndex type, uint8 numConne
             _connections[type].clear();
             return error;
         }
-        else if (uint32 serverVersion = connection->GetServerVersion(); serverVersion < ParseVersionString(TRINITY_REQUIRED_MYSQL_VERSION))
+        // The server's own flavor decides, not the client library's: Debian's default MySQL client library is MariaDB's, also for a MySQL server
+        else if (uint32 serverVersion = connection->GetServerVersion(), requiredVersion = connection->IsMariaDBServer() ? ParseVersionString(TRINITY_MIN_VERSION_MARIADB) : ParseVersionString(TRINITY_MIN_VERSION_MYSQL); serverVersion < requiredVersion)
         {
-            TC_LOG_ERROR("sql.driver", "TrinityCore does not support " TRINITY_MYSQL_FLAVOR " versions below " TRINITY_REQUIRED_MYSQL_VERSION " (found id {}, need id >= {}), please update your " TRINITY_MYSQL_FLAVOR " server", serverVersion, ParseVersionString(TRINITY_REQUIRED_MYSQL_VERSION));
+            char const* flavor = connection->IsMariaDBServer() ? "MariaDB" : "MySQL";
+            TC_LOG_ERROR("sql.driver", "TrinityCore does not support {} versions below {} (found id {}, need id >= {}), please update your {} server", flavor, connection->IsMariaDBServer() ? TRINITY_MIN_VERSION_MARIADB : TRINITY_MIN_VERSION_MYSQL, serverVersion, requiredVersion, flavor);
             return 1;
         }
         else
